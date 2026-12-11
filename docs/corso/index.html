@@ -339,8 +339,374 @@ footer a{color:var(--black);margin-right:16px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}}
 </style>
+<style>
+/* ===== Sezioni: titoli centrati e ritocchi ===== */
+/* titoli, sottotitoli e note centrati alla pagina */
+#corso>.wrap>.eyebrow,#corso>.wrap>h2,
+#risultati>.wrap>.eyebrow,#risultati>.wrap>h2,#risultati>.wrap>.lead,#risultati .note,
+#recensioni>.wrap>.eyebrow,#recensioni>.wrap>h2,
+#fit>.wrap>.eyebrow,#fit>.wrap>h2,
+#faq>.wrap>.eyebrow,#faq>.wrap>h2,
+#chi .agrid>div{text-align:center}
+#risultati>.wrap>.lead{margin-inline:auto}
+/* cosa include: i bollini sotto i 6 riquadri, centrati */
+#corso .topics{justify-content:center}
+/* recensioni: più spazio fra la bolla e la prima scritta (l'animazione resta com'è); su computer 4 + 4 */
+.bwrap{display:flex;flex-direction:column;align-items:center}
+.stk{display:block;margin-top:24px;text-align:center}
+@media(min-width:901px){.bubbles{display:grid;grid-template-columns:repeat(4,max-content);justify-content:center;justify-items:center}}
+/* fa per te o no: due riquadri, giallo e rosa */
+.fit{display:grid;gap:22px;max-width:920px;margin:38px auto 0}
+@media(min-width:901px){.fit{grid-template-columns:1fr 1fr}}
+.fbox{border:2.5px solid var(--black);border-radius:26px;padding:28px 26px 30px;box-shadow:6px 8px 0 var(--black)}
+.fbox.yes{background:var(--yellow)}.fbox.no{background:var(--pink)}
+.fbox h3{text-align:center;font-size:1.4rem;margin-bottom:18px}
+.fbox ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.fbox li{display:flex;align-items:center;gap:12px;font-weight:600;line-height:1.35}
+.fbox li::before{content:"✓";flex:0 0 30px;height:30px;border-radius:50%;background:#fff;border:2px solid var(--black);display:grid;place-items:center;font-weight:800;font-size:.85rem}
+.fbox.no li::before{content:"✕"}
+/* chi sono: paragrafi centrati, con una riga di respiro fra uno e l'altro */
+#chi .agrid p{max-width:64ch;margin-inline:auto}
+#chi .agrid p+p{margin-top:12px}
+/* chi sono: foto più piccola e centrata, con un po' di spazio prima del testo */
+#chi .aph img{display:block;width:100%;max-width:360px;height:auto;margin:0 auto 26px}
+</style>
+<style>
+/* ===== Intro "scatto": mirino che mette a fuoco, scatta e si apre sul video dell'hero ===== */
+.snap{display:none}
+html.snap-on{scroll-behavior:auto}
+html.snap-on .snap{display:block}
+.snap{position:fixed;inset:0;z-index:9999;container-type:size;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:var(--f);color:var(--black);line-height:1}
+.snap-bg,.snap-veil,.snap-ui,.snap-fr,.snap-flash{position:absolute;inset:0}
+.snap-bg{background:var(--pink)}
+.snap-veil{background:radial-gradient(ellipse 72% 60% at 50% 50%,rgba(255,255,255,.72),rgba(255,255,255,.38) 50%,rgba(255,255,255,0) 100%);pointer-events:none}
+.snap-ui{--t:calc(env(safe-area-inset-top,0px) + 4.5cqmin);--r:calc(env(safe-area-inset-right,0px) + 4.5cqmin);--b:calc(env(safe-area-inset-bottom,0px) + 4.5cqmin);--l:calc(env(safe-area-inset-left,0px) + 4.5cqmin)}
+.snap-k{position:absolute;width:9cqmin;height:9cqmin;border:0 solid var(--black)}
+.snap-k.tl{top:var(--t);left:var(--l);border-width:2px 0 0 2px}
+.snap-k.tr{top:var(--t);right:var(--r);border-width:2px 2px 0 0}
+.snap-k.bl{bottom:var(--b);left:var(--l);border-width:0 0 2px 2px}
+.snap-k.br{bottom:var(--b);right:var(--r);border-width:0 2px 2px 0}
+.snap-g{position:absolute;top:var(--t);right:var(--r);bottom:var(--b);left:var(--l);opacity:.13}
+.snap-g::before,.snap-g::after{content:"";position:absolute;border:0 solid var(--black)}
+.snap-g::before{top:0;bottom:0;left:33.333%;right:33.333%;border-width:0 1.5px}
+.snap-g::after{left:0;right:0;top:33.333%;bottom:33.333%;border-width:1.5px 0}
+.snap-hud{position:absolute;top:calc(var(--t) + 2.6cqmin);left:calc(var(--l) + 3cqmin);right:calc(var(--r) + 3cqmin);display:flex;justify-content:space-between;align-items:center;font-size:clamp(11px,2.2cqmin,15px);font-weight:800;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.snap-rec{display:flex;align-items:center;gap:.55em}
+.snap-dot{width:.8em;height:.8em;border-radius:50%;background:var(--black)}
+.snap-tc{font-weight:600;letter-spacing:.06em;margin-left:.4em}
+.snap-af{position:absolute;left:50%;top:50%;width:0;height:0;--L:32cqmin}
+.snap-af i{position:absolute;left:0;top:0;background:var(--black);will-change:transform}
+.snap-af .sn-f{width:var(--L);height:var(--L);margin:calc(var(--L) / -2) 0 0 calc(var(--L) / -2);background:rgba(255,255,255,.18)}
+.snap-af .sn-h{width:var(--L);height:2px;margin:-1px 0 0 calc(var(--L) / -2)}
+.snap-af .sn-v{width:2px;height:var(--L);margin:calc(var(--L) / -2) 0 0 -1px}
+.snap-af b{position:absolute;left:0;top:0;margin:-1.5em 0 0 -1px;font-size:clamp(10px,2cqmin,14px);font-weight:800;letter-spacing:.14em;opacity:0}
+.snap-tx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 6cqmin}
+.snap-tw{filter:blur(14px);transform:scale(.9);will-change:transform,filter,opacity}
+.snap-h{font-size:min(10.5cqmin,112px);font-weight:800;letter-spacing:-.035em;line-height:1.02;white-space:nowrap}
+.snap-s{margin-top:2.4cqmin;font-size:clamp(13px,3.4cqmin,26px);font-weight:600}
+.snap-flash{background:#fff;opacity:0;pointer-events:none}
+</style>
+<style>
+/* ===== Animazioni: "Cosa include" e "Campus" (le attiva lo script in fondo alla pagina) ===== */
+/* tablet: 2 colonne, così anche lì le card si aprono a ventaglio */
+@media(min-width:601px) and (max-width:900px){#corso .grid3{grid-template-columns:1fr 1fr}}
+/* computer e tablet: le 6 card partono impilate al centro e si aprono a ventaglio */
+#corso .grid3.fan-wait .inc{opacity:0}
+#corso .grid3.fan .inc{transform:translate(var(--fx),var(--fy)) rotate(var(--fr)) scale(.9);z-index:calc(10 - var(--i));transition:opacity .3s ease}
+#corso .grid3.fan.stack .inc{opacity:1}
+#corso .grid3.fan.go .inc{transform:none;transition:transform .95s cubic-bezier(.2,.9,.25,1.12) calc(var(--i) * 70ms),opacity .3s ease}
+/* telefono: le card sono un mazzo, una davanti all'altra; al tocco si aprono una sotto l'altra */
+#corso .grid3.deck{grid-template-columns:1fr;padding-bottom:30px;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:deckNudge 4s ease-in-out 1.5s infinite}
+#corso .grid3.deck .inc{grid-area:1/1;transform-origin:50% 100%;transform:translateY(calc(var(--k) * 15px)) scale(calc(1 - var(--k) * .06));z-index:calc(10 - var(--i))}
+@keyframes deckNudge{0%,84%,100%{rotate:0deg}88%{rotate:-1.6deg}92%{rotate:1.4deg}96%{rotate:-.5deg}}
+.deck-tip{display:flex;align-items:center;gap:8px;margin:18px auto 0;padding:9px 18px;border:2.5px solid #fff;border-radius:999px;background:transparent;color:#fff;font:800 .78rem/1.2 var(--f);letter-spacing:.04em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.deck-tip:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.deck-tip[hidden]{display:none}
+.deck-tip span{display:inline-block;animation:tipBob 1.4s ease-in-out infinite}
+@keyframes tipBob{50%{transform:translateY(-4px)}}
+/* campus: il testo lo scrive il cappellino 🎓, lettera per lettera */
+#campus .cgrid>div:first-child{position:relative}
+.tw .tc{opacity:0;transition:opacity .12s}
+.tw .tc.on{opacity:1}
+.tw .mark,.tw .hl{background-size:0% 100%;background-repeat:no-repeat;transition:background-size .4s cubic-bezier(.2,.8,.2,1)}
+.tw .mark.on,.tw .hl.on{background-size:100% 100%}
+.tw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.tw-cap{position:absolute;left:0;top:0;z-index:3;pointer-events:none;line-height:1;opacity:0}
+.tw-cap.on{opacity:1}
+.tw-cap i{display:block;font-style:normal;transform-origin:50% 85%;animation:capWalk .34s ease-in-out infinite}
+@keyframes capWalk{0%,100%{transform:translateY(0) rotate(-9deg)}50%{transform:translateY(-16%) rotate(9deg)}}
+.tw-cap.toss i{animation:capToss .9s cubic-bezier(.25,.8,.3,1) forwards}
+@keyframes capToss{0%{transform:none;opacity:1}45%{transform:translateY(-150%) rotate(-200deg);opacity:1}100%{transform:translateY(-110%) rotate(-360deg) scale(.6);opacity:0}}
+/* risultati: colori pieni per tutti e 4 finché nessun livello è aperto (la classe "picked" la mette lo script) */
+.lv:not(.picked) .lvt{opacity:1}
+/* pulsanti bloccati: lucchetto con un cerchio che avanza insieme al video e si chiude quando compare il form; lì il lucchetto si apre */
+.btn.book .lk{display:none}
+.btn.book.locked .lk{position:relative;display:inline-grid;place-items:center;flex:0 0 auto;width:2em;height:2em;margin:-.5em 0}
+.btn.book.locked .lk svg{display:block;transition:none}
+.btn.book .lk .lk-r{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.btn.book .lk .lk-i{width:.95em;height:.95em;overflow:visible;transform:none}
+.lk-r circle{fill:none;stroke-width:3.4}
+.lk-t{stroke:currentColor;opacity:.3}
+.lk-p{stroke:var(--pink);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0;transition:stroke-dashoffset .4s linear,opacity .2s}
+.btn.book.locked:hover .lk-p{stroke:currentColor}
+.lk-i rect{fill:currentColor}
+.lk-s{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;transform-box:view-box;transform-origin:8px 11px;transition:transform .5s cubic-bezier(.3,1.6,.5,1) .35s}
+.lk.open .lk-s{transform:translateY(-3px) rotate(-30deg)}
+.lk.open{animation:lkPop .55s cubic-bezier(.3,1.6,.5,1) .35s}
+@keyframes lkPop{45%{transform:scale(1.22)}}
+/* risultati: la timeline del livello aperto si costruisce pezzo per pezzo (i tempi --d, --ld, --ldur, --bd li mette lo script).
+   Parte quando la sezione è sullo schermo (classe "go"); su computer la linea scorre in orizzontale, su tablet e telefono in verticale */
+.lv:not(.go) .lvp.build{opacity:0}
+.lv.go .lvp.build{animation:lvin .3s ease both}
+.lv.go .lvp.build .lvd,.lv.go .lvp.build .tl em,.lv.go .lvp.build .tl ul>li,.lv.go .lvp.build .bar{animation:tlUp .4s cubic-bezier(.2,.8,.2,1) var(--d) both}
+.lv.go .lvp.build .tl .dot{animation:tlPop .45s cubic-bezier(.3,1.6,.5,1) var(--d) both}
+.lv.go .lvp.build .tl>li:not(:last-child)::after{transform-origin:0 50%;animation:tlLineX var(--ldur) cubic-bezier(.45,0,.55,1) var(--ld) both}
+.lv.go .lvp.build .tl .eur{transform-origin:0 70%;animation:tlGrow .75s cubic-bezier(.3,1.5,.5,1) var(--d) both}
+.lv:not(.go) .lvp.build .bar i{width:0}
+.lvp.build .bar i{transition-delay:var(--bd,0s)}
+.lv .lvp.shut,.lv.go .lvp.build.shut{animation:lvOut .22s ease forwards}
+@media(max-width:900px){.lv.go .lvp.build .tl>li:not(:last-child)::after{transform-origin:50% 0;animation-name:tlLineY}}
+@keyframes tlUp{from{opacity:0;transform:translateY(10px)}}
+@keyframes tlPop{from{opacity:0;transform:scale(0)}}
+@keyframes tlLineX{from{transform:scaleX(0)}}
+@keyframes tlLineY{from{transform:scaleY(0)}}
+@keyframes tlGrow{0%{opacity:0;transform:scale(.3)}55%{opacity:1}}
+@keyframes lvOut{to{opacity:0;transform:translateY(8px)}}
+/* recensioni: la foto vola dalla bolla al suo posto nella card (la copia volante è .mfly), poi testo e percorso;
+   il riquadro "Oggi" pulsa piano con un alone rosa e la stellina che respira */
+.mbox.fly{animation:none}
+.mfly{position:fixed;z-index:101;border-radius:50%;border:3px solid var(--black);overflow:hidden;background:var(--pink);pointer-events:none;will-change:transform}
+.mfly img{width:100%;height:100%;object-fit:cover;display:block}
+.bub img{transition:opacity .3s}
+.bub.gone img{opacity:0}
+#mc.build .who>div:last-child,#mc.build .bigfig,#mc.build .q2,#mc.build video,#mc.build .jn{animation:tlUp .45s cubic-bezier(.2,.8,.2,1) var(--d) both}
+#mc.build .who .av,#mc.build .jn i{animation:tlPop .4s cubic-bezier(.3,1.6,.5,1) var(--d) both}
+#mc.build .jn:not(.end)::before{transform-origin:50% 0;animation:tlLineY var(--ldur) linear var(--ld) both}
+#mc .jn.end{animation:oggi 2.8s ease-in-out infinite}
+#mc .jn.end i{animation:oggiStar 2.8s ease-in-out infinite}
+#mc.build .jn.end{animation:tlUp .45s cubic-bezier(.2,.8,.2,1) var(--d) both,oggi 2.8s ease-in-out calc(var(--d) + .5s) infinite}
+#mc.build .jn.end i{animation:tlPop .4s cubic-bezier(.3,1.6,.5,1) var(--d) both,oggiStar 2.8s ease-in-out calc(var(--d) + .5s) infinite}
+@keyframes oggi{0%,100%{box-shadow:0 0 0 0 rgba(245,142,195,0)}50%{box-shadow:0 0 0 7px rgba(245,142,195,.5)}}
+@keyframes oggiStar{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+/* campus: le 4 etichette sul telefono sono pulsanti che pulsano piano (con un'onda che si allarga) per far capire che si toccano.
+   Al tocco, sotto l'etichetta esce una bolla attaccata con la punta, come nei giochi; un altro tocco (o un tocco fuori) la richiude.
+   Lo sfondo colorato passa dall'etichetta (.ctag, che resta quella che entra e fluttua) al pulsante (.ctb) */
+.cphone .ctag{padding:0;background:none;border:0;box-shadow:none}
+.ctb{display:block;position:relative;font:inherit;color:var(--black);background:var(--yellow);border:2px solid var(--black);border-radius:999px;padding:4px 11px;box-shadow:2px 3px 0 var(--black);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s}
+.k2 .ctb,.k4 .ctb{background:var(--pink)}.k3 .ctb{background:#fff}
+.ctb:hover,.ctag.open .ctb{background:var(--hot)}
+.ctb:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.ctb::after{content:"";position:absolute;inset:-2px;border-radius:inherit;border:2px solid var(--black);opacity:0;pointer-events:none}
+.k1{--cb:1.9s}.k2{--cb:2.5s}.k3{--cb:3.1s}.k4{--cb:3.7s}
+.cphone.in .ctb{animation:ctBeat 2.6s ease-in-out var(--cb) infinite}
+.cphone.in .ctb::after{animation:ctPing 2.6s ease-out var(--cb) infinite}
+.ctag.open .ctb,.ctag.open .ctb::after{animation:none}
+@keyframes ctBeat{0%,30%,100%{scale:1}10%{scale:1.09}20%{scale:.98}}
+@keyframes ctPing{0%{inset:-2px;opacity:.55}60%,100%{inset:-12px;opacity:0}}
+.cbub{position:absolute;top:calc(100% + 13px);left:-6px;width:min(230px,70vw);padding:11px 13px;background:#fff;color:var(--black);border:2.5px solid var(--black);border-radius:16px;box-shadow:3px 4px 0 var(--black);font-size:.8rem;font-weight:600;line-height:1.4;letter-spacing:0;white-space:normal;text-align:left;rotate:3deg;transform-origin:26px -12px;visibility:hidden;opacity:0;pointer-events:none}
+.cbub::before{content:"";position:absolute;top:-9px;left:19px;width:14px;height:14px;background:#fff;border:solid var(--black);border-width:2.5px 0 0 2.5px;border-radius:3px 0 0 0;transform:rotate(45deg)}
+.k2 .cbub,.k4 .cbub{left:auto;right:-6px;transform-origin:calc(100% - 26px) -12px}
+.k2 .cbub::before,.k4 .cbub::before{left:auto;right:19px}
+.cbub>span{display:block}
+.ctag.open{z-index:6}
+.ctag.open .cbub{visibility:visible;opacity:1;pointer-events:auto;animation:cbIn .62s cubic-bezier(.25,1,.35,1) both}
+.ctag.open .cbub>span{animation:cbText .3s ease .22s both}
+.ctag.shut .cbub{visibility:visible;animation:cbOut .2s ease-in both}
+@keyframes cbIn{0%{opacity:0;transform:scale(.06,.04)}30%{opacity:1;transform:scale(.4,1.1)}55%{transform:scale(1.06,.94)}78%{transform:scale(.98,1.02)}100%{transform:none}}
+@keyframes cbText{from{opacity:0;transform:translateY(4px)}}
+@keyframes cbOut{to{opacity:0;transform:scale(.08,.05)}}
+@media(prefers-reduced-motion:reduce){.ctb::after,.cbub::before{animation:none!important}.ctb::after{display:none}}
+/* fa per te o no: le 6 frasi compaiono insieme al centro, mescolate (.fx-cloud con le .fx-chip, le crea lo script);
+   poi compaiono i due riquadri e ogni frase vola al suo posto, dove spunta il suo ✓ o ✕.
+   fx-a = riquadri ancora nascosti, fx-b = frasi dei riquadri nascoste finché la loro copia volante non atterra */
+#fit .fit{position:relative}
+#fit .fit.fx-a .fbox{opacity:0}
+#fit .fit.fx-b .fbox li:not(.fx-in){visibility:hidden}
+#fit .fit.fx-boxes .fbox{animation:fxBox .55s cubic-bezier(.3,1.35,.5,1) both}
+#fit .fit.fx-boxes .fbox.no{animation-delay:.12s}
+#fit .fbox li.fx-in::before{animation:tlPop .45s cubic-bezier(.3,1.6,.5,1) both}
+.fx-cloud{position:absolute;inset:0;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:12px 14px;pointer-events:none}
+.fx-chip{display:block;flex:0 0 auto;padding:10px 16px;background:#fff;border:2px solid var(--black);border-radius:16px;box-shadow:3px 4px 0 var(--black);font-weight:600;line-height:1.35;color:var(--black);text-align:left;opacity:0}
+@keyframes fxBox{from{opacity:0;transform:scale(.9) translateY(14px)}}
+@media(max-width:600px){.fx-cloud{gap:8px}}
+/* pulsante sotto "Fa per te o no?" */
+.fitcta{justify-content:center;margin-top:38px}
+/* sezione finale "Pronta a fare dell'UGC il tuo lavoro?" (sfondo rosa acceso, stile .cta già presente) */
+.cta .lead{max-width:46ch}
+.cta h2 .mark{white-space:nowrap}
+.cta-note{margin-top:14px;font-size:.82rem;font-weight:600;color:#222}
+/* FAQ "Cos'è la call gratuita?": pulsante sotto la risposta; a domanda chiusa non si raggiunge col tasto Tab */
+.q .a p.qcta{padding:0 4px 24px;max-width:none;transition:visibility 0s}
+.q:not(.open) .a p.qcta{visibility:hidden;transition:visibility 0s .35s}
+/* ===== grassetti evidenziati, col colore della sezione ===== */
+.hl{font-weight:800;color:inherit;background:linear-gradient(transparent 60%,var(--hlc,var(--pink)) 60%);padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hero .hl,.about .hl,.cta .hl{--hlc:var(--yellow)}
+.rev .hl{--hlc:var(--pink)}
+.stk{font-weight:800}
+.bw .hl{background-repeat:no-repeat;background-size:100% 100%;transition:background-size .4s cubic-bezier(.2,.8,.2,1) .45s}
+.js .bw.xp:not(.pop) .hl{background-size:0% 100%;transition:none}
+.bnm{text-align:center}
+/* ===== testi che si scrivono lettera per lettera (lo script mette ogni lettera in .tc) ===== */
+.js .ty{visibility:hidden;animation:tySafe 0s 9s forwards}
+@keyframes tySafe{to{visibility:visible}}
+.ty-ready .ty{animation:none}
+.js .ty.ty-on{visibility:visible}
+.ty-on .tc{opacity:0;transition:opacity .1s}
+.ty-on .tc.on{opacity:1}
+.ty-on .tc.cur{position:relative}
+.ty-on .tc.cur::after{content:"";position:absolute;left:100%;top:.08em;bottom:.04em;width:max(2px,.07em);margin-left:1px;border-radius:2px;background:var(--caret,var(--hot))}
+.ty-on .tc.cur.blink::after{animation:tyBlink .5s steps(1) infinite}
+@keyframes tyBlink{50%{opacity:0}}
+.hero,.cta{--caret:var(--black)}.dark{--caret:var(--pink)}
+.ty-on .mark,.ty-on .hl{background-size:0% 100%!important;background-repeat:no-repeat!important;transition:background-size .4s cubic-bezier(.2,.8,.2,1)}
+.ty-on .mark.on,.ty-on .hl.on{background-size:100% 100%!important}
+.ty-on .acc{opacity:0;transform:rotate(-2deg) scale(.4);transition:opacity .2s,transform .5s cubic-bezier(.3,1.6,.5,1)}
+.ty-on .acc.on{opacity:1;transform:rotate(-2deg)}
+/* ===== riquadri a espansione (.xp) e righe delle FAQ che si allargano dal centro (.xl) ===== */
+.js .xp{opacity:0;transform:scale(.55);transition-property:opacity,transform;transition-duration:.35s,.75s;transition-timing-function:ease,cubic-bezier(.25,1.5,.45,1)}
+.js .xp.pop,.js .rv.xp.in{opacity:1;transform:none}
+.js .xl{clip-path:inset(0 50% 0 50%);transition:clip-path .7s cubic-bezier(.6,0,.2,1)}
+.js .xl.pop{clip-path:inset(-14px)}
+.js .xp,.js .xl{animation:xpSafe 0s 9s forwards}
+@keyframes xpSafe{to{opacity:1;transform:none;clip-path:none}}
+.ty-ready .xp,.ty-ready .xl{animation:none}
+/* ===== call to action finale: la sezione si apre a espansione ===== */
+.js #cta.xs{height:0;padding-top:0;padding-bottom:0;clip-path:inset(0 22% round 80px)}
+/* ===== chi sono: nuvole bianche sulla foto che si spostano e la rivelano ===== */
+#chi{overflow:hidden}
+@supports(overflow:clip){#chi{overflow:clip}}
+#chi .aph{position:relative}
+.clouds{position:absolute;top:0;bottom:26px;left:50%;width:min(100%,360px);transform:translateX(-50%);pointer-events:none;z-index:2}
+.cloud{position:absolute;display:block;aspect-ratio:2.3/1;filter:blur(5px);opacity:.9;transition:transform 1.5s cubic-bezier(.25,.7,.3,1) var(--dl),opacity 1.1s ease var(--dl);animation:cloudBob 6s ease-in-out infinite alternate}
+.cloud::before,.cloud::after,.cloud b{content:"";position:absolute;display:block;background:#fff;border-radius:999px}
+.cloud::before{left:0;right:0;bottom:0;height:50%}
+.cloud::after{left:36%;bottom:20%;width:48%;aspect-ratio:1}
+.cloud b{left:12%;bottom:28%;width:34%;aspect-ratio:1}
+.aph.clear .cloud{transform:translate(var(--tx),var(--ty)) scale(1.2);opacity:0}
+@keyframes cloudBob{from{translate:-4% 0}to{translate:4% -5%}}
+.aph.cloudy img{filter:blur(4px) saturate(.8);transform:scale(1.03);transition:filter 1s ease .15s,transform 1.4s cubic-bezier(.2,.8,.2,1) .1s}
+.aph.clear img{filter:none;transform:none}
+@media(prefers-reduced-motion:reduce){.js .ty{visibility:visible}.js .xp{opacity:1;transform:none}.js .xl{clip-path:none}}
+</style>
 </head>
 <body>
+<!-- Intro "scatto": parte da sola (~4,4 s), non parte con prefers-reduced-motion o con un'ancora (#...) nell'URL -->
+<div class="snap" id="snap">
+  <div class="snap-bg" aria-hidden="true"></div>
+  <div class="snap-veil" aria-hidden="true"></div>
+  <div class="snap-ui">
+    <div class="snap-fr" aria-hidden="true"><i class="snap-k tl"></i><i class="snap-k tr"></i><i class="snap-k bl"></i><i class="snap-k br"></i></div>
+    <div class="snap-g" aria-hidden="true"></div>
+    <div class="snap-hud" aria-hidden="true"><span class="snap-rec"><i class="snap-dot"></i>REC<span class="snap-tc">00:00:00:00</span></span><span>4K · 60</span></div>
+    <div class="snap-af" aria-hidden="true"><i class="sn-f"></i><i class="sn-h"></i><i class="sn-h"></i><i class="sn-v"></i><i class="sn-v"></i><b>AF</b></div>
+    <div class="snap-tx" aria-hidden="true"><div class="snap-tw"><p class="snap-h">UGC <span class="mark y">Level Up</span></p><p class="snap-s">di Carlotta Spinelli</p></div></div>
+  </div>
+  <div class="snap-flash" aria-hidden="true"></div>
+</div>
+<script>
+(function(){
+  var el=document.getElementById("snap"),root=document.documentElement;
+  var can=window.requestAnimationFrame&&window.CSS&&CSS.supports&&CSS.supports("width","1cqmin");
+  var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* tornando indietro (es. dalla pagina Privacy) l'intro non si ripete e la pagina resta dov'eri */
+  var back=false;try{var nv=performance.getEntriesByType("navigation")[0];back=!!nv&&nv.type==="back_forward"}catch(e){}
+  if(!can||still||location.hash||back){el.parentNode.removeChild(el);return}
+  root.classList.add("snap-on");
+  var sr=null;try{sr=history.scrollRestoration;history.scrollRestoration="manual"}catch(e){}
+  scrollTo(0,0);
+
+  var T=4400,FADE=500,SHOT=.46*T,L=32;
+  function $(s){return el.querySelectorAll(s)}
+  var bg=$(".snap-bg")[0],veil=$(".snap-veil")[0],ui=$(".snap-ui")[0],fr=$(".snap-fr")[0],tw=$(".snap-tw")[0],
+      tc=$(".snap-tc")[0],dot=$(".snap-dot")[0],fl=$(".snap-flash")[0],afw=$(".snap-af")[0],afl=$(".snap-af b")[0],
+      fill=$(".sn-f")[0],eh=$(".sn-h"),ev=$(".sn-v");
+  var CP=null,probe='path(evenodd,"M0 0H1V1Z")';
+  if(CSS.supports("clip-path",probe))CP="clipPath";else if(CSS.supports("-webkit-clip-path",probe))CP="webkitClipPath";
+
+  /* easing */
+  function cl(x){return x<0?0:x>1?1:x}
+  function seg(p,a,b){return cl((p-a)/(b-a))}
+  function io(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+  function oc(x){return 1-Math.pow(1-x,3)}
+  function mix(a,b,t){return a+(b-a)*t}
+  function p2(n){return(n<10?"0":"")+n}
+  function n1(n){return n.toFixed(1)}
+  function tr(x,y){return"translate("+x.toFixed(2)+"cqmin,"+y.toFixed(2)+"cqmin)"}
+
+  /* finestra: parte dal centro del riquadro del video */
+  var box=null,W=0,H=0;
+  function start(){var v=document.getElementById("vframe"),cx=W/2,cy=H/2,vw=W*.6,vh=vw*9/16,b;
+    if(v){b=v.getBoundingClientRect();if(b.width){cx=b.left+b.width/2;cy=b.top+b.height/2;vw=b.width;vh=b.height}}
+    cx=Math.min(Math.max(cx,W*.15),W*.85);cy=Math.min(Math.max(cy,H*.2),H*.8);
+    return{x:cx-vw*.04,y:cy-vh*.04,w:vw*.08,h:vh*.08}}
+  function hole(x,y,w,h,r){var X=x+w,Y=y+h,a="A"+n1(r)+" "+n1(r)+" 0 0 1 ";
+    return"M0 0H"+n1(W)+"V"+n1(H)+"H0Z M"+n1(x+r)+" "+n1(y)+"H"+n1(X-r)+a+n1(X)+" "+n1(y+r)+"V"+n1(Y-r)+a+n1(X-r)+" "+n1(Y)+
+      "H"+n1(x+r)+a+n1(x)+" "+n1(Y-r)+"V"+n1(y+r)+a+n1(x+r)+" "+n1(y)+"Z"}
+
+  function draw(ms){
+    var p=Math.min(1,ms/T),a,e,d,sc,dx,dy;
+    /* HUD: timecode a 60 fps, REC che lampeggia a scatti */
+    var f60=Math.floor(ms*.06),s=Math.floor(f60/60);
+    tc.textContent=p2(Math.floor(s/3600))+":"+p2(Math.floor(s/60)%60)+":"+p2(s%60)+":"+p2(f60%60);
+    dot.style.opacity=Math.floor(ms/500)%2?"0":"1";
+    /* 0-0.25: riquadro grande e fuori centro che si restringe oscillando. 0.25-0.45: si centra */
+    if(p<.25){a=p/.25;e=oc(a);d=1-a;
+      sc=mix(1.9,1.12,e)+.07*Math.sin(a*Math.PI*5)*d;dx=mix(18,7,e)+2.5*Math.sin(a*Math.PI*4+1)*d;dy=mix(-11,-4,e)+2*Math.sin(a*Math.PI*3.4)*d}
+    else{e=io(seg(p,.25,.45));sc=mix(1.12,1,e);dx=mix(7,0,e);dy=mix(-4,0,e)}
+    var hs=L*sc/2,k=sc.toFixed(4);
+    fill.style.transform=tr(dx,dy)+" scale("+k+")";
+    eh[0].style.transform=tr(dx,dy-hs)+" scaleX("+k+")";eh[1].style.transform=tr(dx,dy+hs)+" scaleX("+k+")";
+    ev[0].style.transform=tr(dx-hs,dy)+" scaleY("+k+")";ev[1].style.transform=tr(dx+hs,dy)+" scaleY("+k+")";
+    afl.style.transform=tr(dx-hs,dy-hs);
+    afl.style.opacity=io(seg(p,.43,.45)).toFixed(3);
+    /* titolo: sfocato e a 0.9, poi a fuoco */
+    var fo=io(seg(p,.25,.45));
+    tw.style.filter="blur("+(14*(1-fo)).toFixed(2)+"px)";
+    tw.style.transform="scale("+mix(.9,1,fo).toFixed(4)+")";
+    /* 0.52-0.65: titolo, sottotitolo e riquadro si spengono */
+    var on=(1-io(seg(p,.52,.65))).toFixed(3);tw.style.opacity=on;afw.style.opacity=on;
+    /* 0.46: scatto. Flash 120 ms su, 300 ms giù; colpo degli angoli verso l'interno */
+    var q=ms-SHOT,fl1=0,kk=1;
+    if(q>=0){if(q<120)fl1=q/120;else if(q<420)fl1=1-oc((q-120)/300);
+      if(q<90)kk=1-.025*oc(q/90);else if(q<420)kk=1-.025*(1-io((q-90)/330))}
+    fl.style.opacity=fl1.toFixed(3);fr.style.transform="scale("+kk.toFixed(4)+")";
+    /* 0.65-1: la finestra si apre fino a tutto lo schermo, il mirino si dissolve */
+    if(p>=.65){W=el.clientWidth;H=el.clientHeight;if(!box){box=start();opened()}
+      e=io(seg(p,.65,1));
+      var R=36,x=mix(box.x,-R,e),y=mix(box.y,-R,e),w=mix(box.w,W+2*R,e),h=mix(box.h,H+2*R,e),r=Math.min(mix(8,R,e),w/2,h/2);
+      ui.style.opacity=(1-io(seg(p,.65,.9))).toFixed(3);
+      if(CP){var c='path(evenodd,"'+hole(x,y,w,h,r)+'")';bg.style[CP]=c;ui.style[CP]=c}
+      else bg.style.opacity=(1-e).toFixed(3)}
+    /* poi il velo svanisce in 0,5 s */
+    veil.style.opacity=ms>T?(1-oc(cl((ms-T)/FADE))).toFixed(3):"1";
+  }
+
+  /* la finestra si apre: la pagina può iniziare a scrivere i testi dell'hero */
+  function opened(){if(root.classList.contains("snap-open"))return;root.classList.add("snap-open");try{document.dispatchEvent(new Event("snapopen"))}catch(e){}}
+  var t0=-1,raf=0,live=true;
+  function tick(now){if(!live)return;if(t0<0)t0=now;var ms=now-t0;draw(ms);if(ms>=T+FADE)end();else raf=requestAnimationFrame(tick)}
+  function end(){if(!live)return;live=false;cancelAnimationFrame(raf);
+    removeEventListener("keydown",key,true);removeEventListener("scroll",top0);
+    if(el.parentNode)el.parentNode.removeChild(el);
+    root.classList.remove("snap-on");opened();root.classList.remove("snap-open");
+    try{if(sr)history.scrollRestoration=sr}catch(e){}}
+
+  /* durante l'intro la pagina resta in cima e non scorre */
+  function top0(){if(live&&(scrollY||scrollX))scrollTo(0,0)}
+  function stop(e){e.preventDefault()}
+  function key(e){var k=e.key;
+    if(k==="Escape"||k==="Esc"){e.preventDefault();end();return}
+    /* durante l'intro Tab e i tasti di scorrimento non spostano la pagina dietro */
+    if(k==="Tab"||/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| |Spacebar)$/.test(k))e.preventDefault()}
+  addEventListener("keydown",key,true);
+  addEventListener("scroll",top0,{passive:true});
+  el.addEventListener("wheel",stop,{passive:false});
+  el.addEventListener("touchmove",stop,{passive:false});
+
+  draw(0);
+  raf=requestAnimationFrame(tick);
+})();
+</script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=988821777146088&ev=PageView&noscript=1"></noscript>
 <div class="progress" id="prog"></div>
 <nav><div class="wrap">
@@ -353,9 +719,9 @@ footer a{color:var(--black);margin-right:16px}
   <div class="blob b1"></div><div class="blob b2"></div>
   <div class="wrap hero-grid">
     <div class="h-text">
-      <div class="eyebrow">Corso UGC · 100% online · Solo col telefono</div>
-      <h1 style="margin-top:14px">Fai dell’UGC la tua <span class="mark y">professione</span> e chiudi la tua prima collab da <a class="acc kw" href="#risultati" title="Vedi i risultati">+300€</a> in un mese</h1>
-      <p class="lead">Un percorso per imparare a lavorare con i brand, anche se parti da zero. Oltre 70 lezioni video, community, collab pagate ogni mese e call 1:1 direttamente con me.</p>
+      <div class="eyebrow ty">Corso UGC · 100% online · Solo col telefono</div>
+      <h1 class="ty" style="margin-top:14px">Fai dell’UGC la tua <span class="mark y">professione</span> e chiudi la tua prima collab da <a class="acc kw" href="#risultati" title="Vedi i risultati">+300€</a> in un mese</h1>
+      <p class="lead ty">Un percorso per imparare a lavorare con i brand, anche se <strong class="hl">parti da zero</strong>. Oltre <strong class="hl">70 lezioni video</strong>, <strong class="hl">community</strong>, <strong class="hl">collab pagate</strong> ogni mese e <strong class="hl">call 1:1</strong> direttamente con me.</p>
     </div>
     <div class="h-video">
       <div class="vwrap"><div class="vframe" id="vframe">
@@ -370,7 +736,7 @@ footer a{color:var(--black);margin-right:16px}
           <div class="gr"><span class="pfx">+39</span><input id="g_phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="Il tuo numero" maxlength="20"><button class="btn" type="submit">Invia</button></div></div>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="lerr" id="gerr" role="alert"></p>
-        <p class="lpriv">Inviando i dati accetti la <a href="https://www.carlottaspinelli.com/privacy-policy" target="_blank" rel="noopener">privacy policy</a>.</p>
+        <p class="lpriv">Inviando i dati accetti la <a href="/privacy/" target="_blank" rel="noopener">privacy policy</a>.</p>
       </form></div>
       <p class="vnote" id="vnote"></p>
     </div>
@@ -389,13 +755,13 @@ footer a{color:var(--black);margin-right:16px}
 </header>
 
 <div class="wrap stats">
-  <div class="stat rv"><b data-n="150" data-s="+">0</b><span>creator formate</span></div>
-  <div class="stat rv d1"><b data-n="4" data-s="+">0</b><span>anni di UGC</span></div>
+  <div class="stat rv xp"><b data-n="150" data-s="+">0</b><span>creator formate</span></div>
+  <div class="stat rv d1 xp"><b data-n="4" data-s="+">0</b><span>anni di UGC</span></div>
 </div>
 
 <section class="dark" id="corso"><div class="wrap">
-  <div class="eyebrow" style="color:var(--pink)">Cosa include</div>
-  <h2 class="rv">Non è che non sei capace. Ti manca un <span class="mark" style="color:var(--black);background:var(--pink);border-radius:6px">sistema</span></h2>
+  <div class="eyebrow ty" style="color:var(--pink)">Cosa include</div>
+  <h2 class="ty">Non è che non sei capace. Ti manca un <span class="mark" style="color:var(--black);background:linear-gradient(var(--pink),var(--pink));border-radius:6px">sistema</span></h2>
   <div class="grid3">
     <div class="inc rv"><span class="n">70+</span><h3>Lezioni video</h3><p>Da guardare quando vuoi, con un esercizio dopo ogni lezione.</p></div>
     <div class="inc rv d1"><span class="n">Insieme</span><h3>Campus e community</h3><p>Un campus virtuale e un gruppo di creator con cui confrontarti.</p></div>
@@ -404,42 +770,45 @@ footer a{color:var(--black);margin-right:16px}
     <div class="inc rv d1"><span class="n">Su misura</span><h3>Percorsi personalizzati</h3><p>Diversi percorsi studiati in base alle tue necessità.</p></div>
     <div class="inc rv d2"><span class="n">Ogni mese</span><h3>Sfide con premi</h3><p>Sfide mensili con premi, come attrezzatura per i tuoi video.</p></div>
   </div>
-  <div class="topics rv"><span class="chip">Pagamento rateizzabile</span><span class="chip">Accesso a vita</span><span class="chip">Aggiornamenti inclusi</span><span class="chip">Ti basta il telefono</span></div>
+  <div class="topics xp ty-pop"><span class="chip">Accesso a vita</span><span class="chip">Aggiornamenti inclusi</span><span class="chip">Ti basta il telefono</span></div>
 </div></section>
 
 <section class="campus" id="campus"><div class="wrap cgrid">
   <div class="rv">
     <div class="eyebrow">Il campus</div>
     <h2>Dai un’occhiata <span class="mark">da dentro</span></h2>
-    <p class="lead" style="margin:0 0 22px">Lezioni, sfide con premi mensili, community e proposte di collab sono tutte nello stesso posto. Guarda come funziona prima di decidere.</p>
-    <div class="row"><a class="btn" id="campusBtn" href="#top">Sbircia il campus</a></div>
+    <p class="lead" style="margin:0 0 22px"><strong class="hl">Lezioni</strong>, <strong class="hl">sfide</strong> con <strong class="hl">premi mensili</strong>, <strong class="hl">community</strong> e proposte di <strong class="hl">collab</strong> sono tutte nello stesso posto. Guarda come funziona prima di decidere.</p>
+    <div class="row"><a class="btn book wa" href="#">Scrivici su WhatsApp <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     <p class="cnote" id="campusNote"></p>
   </div>
   <div class="cphone rv d1">
     <div class="cdev"><video id="campusVid" src="/assets/campus.mp4" poster="/assets/campus-poster.jpg" muted loop playsinline preload="metadata"></video></div>
-    <span class="ctag k1">Lezioni</span><span class="ctag k2">Sfide</span><span class="ctag k3">Community</span><span class="ctag k4">Premi</span>
+    <span class="ctag k1"><button type="button" class="ctb" aria-expanded="false" aria-controls="cb1">Lezioni</button><span class="cbub" id="cb1"><span>Parti dal livello 1 e vai avanti a piccoli passi, un video e un esercizio alla volta.</span></span></span>
+    <span class="ctag k2"><button type="button" class="ctb" aria-expanded="false" aria-controls="cb2">Sfide</button><span class="cbub" id="cb2"><span>Ogni mese un tema nuovo da girare: ti metti alla prova e pubblichi con costanza.</span></span></span>
+    <span class="ctag k3"><button type="button" class="ctb" aria-expanded="false" aria-controls="cb3">Community</button><span class="cbub" id="cb3"><span>Non sei da sola, chiedi, mostra cosa hai girato e cresci insieme al gruppo.</span></span></span>
+    <span class="ctag k4"><button type="button" class="ctb" aria-expanded="false" aria-controls="cb4">Premi</button><span class="cbub" id="cb4"><span>Premi pensati per il tuo lavoro, dall’iPhone al drone, strumenti che ti servono davvero.</span></span></span>
   </div>
 </div></section>
 
 <section id="risultati" style="background:#fff7fb"><div class="wrap">
-  <div class="eyebrow">Risultati economici</div>
-  <h2 class="rv">Dove puoi arrivare <span class="mark">in 6 mesi</span></h2>
-  <p class="lead rv d1">Scegli da dove parti e guarda il percorso mese per mese.</p>
-  <div class="lv rv" id="levels">
+  <div class="eyebrow ty">Risultati economici</div>
+  <h2 class="ty">Dove puoi arrivare <span class="mark">in 6 mesi</span></h2>
+  <p class="lead ty">Scegli da dove parti e guarda il percorso mese per mese.</p>
+  <div class="lv xp ty-pop" id="levels">
     <div class="lvtabs" role="tablist" aria-label="Da dove parti"><button type="button" class="lvt" role="tab" id="lvt1" aria-controls="lvp1" aria-selected="true"><small>Livello 1</small><b>Principiante</b><span>500 – 1.000€</span></button><button type="button" class="lvt" role="tab" id="lvt2" aria-controls="lvp2" aria-selected="false" tabindex="-1"><small>Livello 2</small><b>Intermedio</b><span>1.500 – 2.000€</span></button><button type="button" class="lvt" role="tab" id="lvt3" aria-controls="lvp3" aria-selected="false" tabindex="-1"><small>Livello 3</small><b>Avanzato, fee basse</b><span>2.000 – 3.000€</span></button><button type="button" class="lvt" role="tab" id="lvt4" aria-controls="lvp4" aria-selected="false" tabindex="-1"><small>Livello 4</small><b>Avanzato, fee consolidate</b><span>3.000€+</span></button></div>
     <div class="lvp on" role="tabpanel" id="lvp1" aria-labelledby="lvt1"><p class="lvd"><b>Livello 1 · Principiante.</b> Parti da zero: niente portfolio, niente collab.</p><ol class="tl"><li><span class="dot">1</span><em>Entro 1 mese</em><ul><li>Guardi le lezioni e imposti le basi</li><li>Ottimizzi il profilo e impari a registrare</li><li>Pubblichi i primi reel parlati</li><li>Inizi a contattare i brand</li><li>Ottieni le prime collab gifted</li><li>Ti iscrivi alle piattaforme UGC</li></ul></li><li><span class="dot">3</span><em>Entro 3 mesi</em><ul><li>Prime collaborazioni in entrata</li><li>Primi lavori pagati</li><li>Fee da 80–100€ a video</li><li>Supporto nella negoziazione</li></ul></li><li class="goal"><span class="dot">6</span><em>Entro 6 mesi</em><div class="eur">500 – 1.000€<small> al mese</small></div><div class="bar"><i style="--w:25%"></i></div></li></ol></div>
     <div class="lvp" role="tabpanel" id="lvp2" aria-labelledby="lvt2" hidden><p class="lvd"><b>Livello 2 · Intermedio.</b> Hai già qualche collab gifted e vuoi farti pagare.</p><ol class="tl"><li><span class="dot">1</span><em>Entro 1 mese</em><ul><li>Trasformi le collab gifted in pagate</li><li>Contenuti UGC professionali</li><li>Prime agenzie</li><li>Portfolio di lavori pagati</li><li>Fino a 500€ il primo mese</li></ul></li><li><span class="dot">3</span><em>Entro 3 mesi</em><ul><li>Inviti agli eventi</li><li>Collaborazioni strutturate</li><li>Pacchetti continuativi</li><li>Circa 1.000€ al mese</li></ul></li><li class="goal"><span class="dot">6</span><em>Entro 6 mesi</em><div class="eur">1.500 – 2.000€<small> al mese</small></div><div class="bar"><i style="--w:50%"></i></div></li></ol></div>
     <div class="lvp" role="tabpanel" id="lvp3" aria-labelledby="lvt3" hidden><p class="lvd"><b>Livello 3 · Avanzato, fee basse.</b> Lavori già con i brand, ma a prezzi bassi.</p><ol class="tl"><li><span class="dot">1</span><em>Entro 1 mese</em><ul><li>Stop alle collab sotto i 100€</li><li>Contenuti costanti</li><li>Richieste in entrata</li><li>Aumento delle fee</li></ul></li><li><span class="dot">3</span><em>Entro 3 mesi</em><ul><li>Posizionamento migliore</li><li>Brand più premium</li><li>Meno lavori ma più redditizi</li></ul></li><li class="goal"><span class="dot">6</span><em>Entro 6 mesi</em><div class="eur">2.000 – 3.000€<small> al mese</small></div><div class="bar"><i style="--w:75%"></i></div></li></ol></div>
     <div class="lvp" role="tabpanel" id="lvp4" aria-labelledby="lvt4" hidden><p class="lvd"><b>Livello 4 · Avanzato, fee consolidate.</b> Hai fee stabili e vuoi pacchetti più grandi.</p><ol class="tl"><li><span class="dot">1</span><em>Entro 1 mese</em><ul><li>Video di qualità più alta</li><li>Personal brand</li><li>Profilo ottimizzato</li><li>Fee aumentate di 50€</li></ul></li><li><span class="dot">3</span><em>Entro 3 mesi</em><ul><li>Pacchetti da 1.000€+</li><li>Offerte strutturate</li><li>Contratti a lungo termine</li></ul></li><li class="goal"><span class="dot">6</span><em>Entro 6 mesi</em><div class="eur">3.000€+<small> al mese</small></div><div class="bar"><i style="--w:100%"></i></div></li></ol></div>
   </div>
-  <p class="note rv">Importi mensili indicativi. I guadagni non sono automatici: richiedono pratica e costanza.</p>
+  <p class="note ty">Importi mensili indicativi. I guadagni non sono automatici: richiedono pratica e costanza.</p>
 </div></section>
 
 <section class="rev" id="recensioni"><div class="wrap">
-  <div class="eyebrow">Recensioni</div>
-  <h2 class="rv">Cosa dicono le <span class="mark" style="background:linear-gradient(transparent 56%,#fff 56%)">creator</span></h2>
+  <div class="eyebrow ty">Recensioni</div>
+  <h2 class="ty">Cosa dicono le <span class="mark" style="background:linear-gradient(transparent 56%,#fff 56%)">creator</span></h2>
   <div class="bubbles" id="bubbles"></div>
-  <p class="hint">Tocca una foto per leggere la recensione</p>
+  <p class="hint ty">Tocca una foto per leggere la recensione</p>
   <div class="vrev" id="vrev"></div>
 </div></section>
 
@@ -465,44 +834,52 @@ footer a{color:var(--black);margin-right:16px}
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="lfoot"><p class="lerr" id="lerr" role="alert"></p>
     <button class="btn" type="submit" id="lsend">Invia la richiesta</button>
-    <p class="lpriv">Inviando i dati accetti la <a href="https://www.carlottaspinelli.com/privacy-policy" target="_blank" rel="noopener">privacy policy</a>.</p></div>
+    <p class="lpriv">Inviando i dati accetti la <a href="/privacy/" target="_blank" rel="noopener">privacy policy</a>.</p></div>
   </form>
 </div></div>
 
 <section id="fit"><div class="wrap">
-  <div class="eyebrow">Fa per te o no?</div>
-  <h2 class="rv">Meglio dirlo <span class="mark">subito</span></h2>
+  <div class="eyebrow ty">Fa per te o no?</div>
+  <h2 class="ty">Meglio dirlo <span class="mark">subito</span></h2>
   <div class="fit">
     <div class="fbox yes rv"><h3>Fa per te se</h3><ul><li>Ti piacciono beauty e social</li><li>Vuoi un lavoro flessibile da casa</li><li>Sei disposta a metterti in gioco con costanza</li></ul></div>
     <div class="fbox no rv d1"><h3>Non fa per te se</h3><ul><li>Cerchi soldi veloci</li><li>Cerchi un guadagno passivo</li><li>Non hai voglia di esercitarti</li></ul></div>
   </div>
+  <div class="row fitcta xp ty-pop"><a class="btn book wa" href="#">Scrivici su WhatsApp <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
 </div></section>
 
 <section class="about" id="chi"><div class="wrap agrid">
-  <div class="aph rv"><div class="ring"></div><img src="/assets/phone-crop.png" alt="Carlotta Spinelli" loading="lazy"></div>
-  <div class="rv">
-    <div class="eyebrow">Chi sono</div>
-    <h2>Ciao, sono <span class="mark" style="background:linear-gradient(transparent 56%,#fff 56%)">Carlotta</span></h2>
-    <p>Sono partita da zero, quando in Italia l’<strong>UGC</strong> non esisteva. Per il mio <strong>primo video</strong> sono stata pagata <strong>20$</strong> e non sapevo nemmeno quale fosse la <strong>struttura di un video efficace</strong>.</p>
-    <p>Quello che insegno alle ragazze l’ho imparato <strong>sulla mia pelle</strong>, confrontandomi con <strong>alcune tra le migliori agenzie italiane</strong> e vedendo <strong>cosa ha funzionato per i miei clienti</strong>.</p>
-    <p>Oggi lavoro con brand come <strong>Sephora</strong> e <strong>Amazon</strong>, ho formato <strong>150+ creator</strong> e lavoro anche come <strong>recruiter e campaign manager</strong>.</p>
+  <div class="aph"><div class="ring"></div><img src="/assets/phone-crop.png" alt="Carlotta Spinelli" loading="lazy"></div>
+  <div>
+    <div class="eyebrow ty">Chi sono</div>
+    <h2 class="ty">Ciao, sono <span class="mark y">Carlotta</span></h2>
+    <p class="ty">Sono partita da zero, quando in Italia l’<strong class="hl">UGC</strong> non esisteva. Per il mio <strong class="hl">primo video</strong> sono stata pagata <strong class="hl">20$</strong> e non sapevo nemmeno quale fosse la <strong class="hl">struttura di un video efficace</strong>.</p>
+    <p class="ty">Quello che insegno alle ragazze l’ho imparato <strong class="hl">sulla mia pelle</strong>, confrontandomi con <strong class="hl">alcune tra le migliori agenzie italiane</strong> e vedendo <strong class="hl">cosa ha funzionato per i miei clienti</strong>.</p>
+    <p class="ty">Oggi lavoro con brand come <strong class="hl">Sephora</strong> e <strong class="hl">Amazon</strong>, ho formato <strong class="hl">150+ creator</strong> e lavoro anche come <strong class="hl">recruiter e campaign manager</strong>.</p>
       </div>
 </div></section>
 
+<section class="cta" id="cta"><div class="wrap">
+  <h2 class="ty">Pronta a fare dell’UGC <span class="mark y">il tuo lavoro</span>?</h2>
+  <p class="lead ty">Guarda il video e poi <strong class="hl">scrivici su WhatsApp</strong>, ti aiutiamo a capire il <strong class="hl">percorso giusto per te</strong>.</p>
+  <div class="row xp ty-pop"><a class="btn book wa" href="#">Scrivici su WhatsApp <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  <p class="cta-note ty">La call è gratuita e non è vincolante.</p>
+</div></section>
+
 <section id="faq"><div class="wrap">
-  <div class="eyebrow">FAQ</div>
-  <h2 class="rv">Domande <span class="mark">frequenti</span></h2>
+  <div class="eyebrow ty">FAQ</div>
+  <h2 class="ty">Domande <span class="mark">frequenti</span></h2>
   <div class="faq">
-    <div class="q"><button aria-expanded="false">Serve esperienza?<span class="pl">+</span></button><div class="a"><div><p>No. Il percorso parte da zero e va bene anche se non hai mai fatto un video per un brand.</p></div></div></div>
-    <div class="q"><button aria-expanded="false">Servono tanti follower?<span class="pl">+</span></button><div class="a"><div><p>No. L’UGC si basa sui contenuti che crei, non sulla grandezza del tuo pubblico.</p></div></div></div>
-    <div class="q"><button aria-expanded="false">Quanto tempo devo dedicarci?<span class="pl">+</span></button><div class="a"><div><p>Dipende dai tuoi obiettivi. Le lezioni sono registrate, quindi organizzi il tempo come preferisci.</p></div></div></div>
-    <div class="q"><button aria-expanded="false">Guadagnerò di sicuro?<span class="pl">+</span></button><div class="a"><div><p>I guadagni sono possibili ma non automatici: servono pratica e costanza.</p></div></div></div>
-    <div class="q"><button aria-expanded="false">Cos’è la call gratuita?<span class="pl">+</span></button><div class="a"><div><p>È una chiamata per analizzare la tua situazione, senza obbligo di acquisto.</p></div></div></div>
+    <div class="q xl ty-pop"><button aria-expanded="false">Serve esperienza?<span class="pl">+</span></button><div class="a"><div><p>No. Il percorso parte da zero e va bene anche se non hai mai fatto un video per un brand.</p></div></div></div>
+    <div class="q xl ty-pop"><button aria-expanded="false">Servono tanti follower?<span class="pl">+</span></button><div class="a"><div><p>No. L’UGC si basa sui contenuti che crei, non sulla grandezza del tuo pubblico.</p></div></div></div>
+    <div class="q xl ty-pop"><button aria-expanded="false">Quanto tempo devo dedicarci?<span class="pl">+</span></button><div class="a"><div><p>Dipende dai tuoi obiettivi. Le lezioni sono registrate, quindi organizzi il tempo come preferisci.</p></div></div></div>
+    <div class="q xl ty-pop"><button aria-expanded="false">Guadagnerò di sicuro?<span class="pl">+</span></button><div class="a"><div><p>I guadagni sono possibili ma non automatici: servono pratica e costanza.</p></div></div></div>
+    <div class="q xl ty-pop"><button aria-expanded="false">Cos’è la call gratuita?<span class="pl">+</span></button><div class="a"><div><p>È una chiamata per analizzare la tua situazione, senza obbligo di acquisto.</p><p class="qcta"><a class="btn book wa" href="#">Scrivici su WhatsApp <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p></div></div></div>
   </div>
 </div></section>
 
 
-<footer><div class="wrap"><div><a href="https://www.carlottaspinelli.com/privacy-policy">Privacy e Cookie</a><a href="https://www.carlottaspinelli.com/terms">Termini e condizioni</a><a href="https://www.carlottaspinelli.com/refund-policy">Rimborsi</a></div><div>© Carlotta Spinelli</div></div></footer>
+<footer><div class="wrap"><div><a href="/privacy/">Privacy e Cookie</a><a href="/termini/">Termini e condizioni</a><a href="/rimborsi/">Rimborsi</a></div><div>© Carlotta Spinelli</div></div></footer>
 <div class="sticky" id="sticky"><a class="btn book wa" href="#">Scrivici su WhatsApp</a></div>
 
 <script src="https://assets.mediadelivery.net/playerjs/player-0.1.0.min.js"></script>
@@ -602,13 +979,21 @@ document.documentElement.classList.add("js");
   if(cv&&"IntersectionObserver" in window){new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var pr=cv.play();if(pr&&pr.catch)pr.catch(function(){})}else cv.pause()})},{threshold:.35}).observe(cv)}
   /* campus */
   var cb2=document.getElementById("campusBtn");
-  if(CAMPUS_URL){cb2.href=CAMPUS_URL;cb2.target="_blank";cb2.rel="noopener"}else{cb2.textContent="Anteprima in arrivo"}
+  if(cb2){if(CAMPUS_URL){cb2.href=CAMPUS_URL;cb2.target="_blank";cb2.rel="noopener"}else{cb2.textContent="Anteprima in arrivo"}}
   if(CAMPUS_NOTE)document.getElementById("campusNote").textContent=CAMPUS_NOTE;
   /* form a metà video: chi lo compila continua a guardare e sblocca WhatsApp */
   var lead=null;try{lead=JSON.parse(localStorage.getItem("ulu_lead")||"null")}catch(e){}
   var seen=!!lead;
   var books=[].slice.call(document.querySelectorAll(".book")),gate=document.getElementById("gate");
-  books.forEach(function(a){a.dataset.label=a.firstChild.textContent});
+  /* lucchetto: il cerchio attorno avanza col video (fino al punto del form, WATCH_PCT); lì si chiude e il lucchetto si apre */
+  var LOCK='<svg class="lk-r" viewBox="0 0 36 36"><circle class="lk-t" cx="18" cy="18" r="15.5" pathLength="100"/><circle class="lk-p" cx="18" cy="18" r="15.5" pathLength="100"/></svg>'+
+    '<svg class="lk-i" viewBox="0 0 24 24"><path class="lk-s" d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg>';
+  var lockP=0,gateOpen=false;
+  books.forEach(function(a){a.dataset.label=a.firstChild.textContent;a._t=a.firstChild;
+    var k=document.createElement("span");k.className="lk";k.setAttribute("aria-hidden","true");k.innerHTML=LOCK;a.insertBefore(k,a._t);a._k=k});
+  function lockProg(p){p=Math.max(0,Math.min(1,p||0));if(gateOpen||p<=lockP)return;lockP=p;
+    books.forEach(function(a){var c=a._k.querySelector(".lk-p");c.style.strokeDashoffset=(100-100*p).toFixed(2);c.style.opacity="1"});
+    if(p>=1){gateOpen=true;books.forEach(function(a){a._k.classList.add("open")});paint()}}
   function cookie(n){var m=document.cookie.match("(^|;)\\s*"+n+"=([^;]*)");return m?decodeURIComponent(m[2]):""}
   // turno in corso, ora di Roma (come il portale): 6–11 → 1, 11–16 → 2, 16–19 → 3, 19–23 → 1, 23–6 → 2
   function romeSlot(){var h=12;try{h=parseInt(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",hour:"2-digit",hourCycle:"h23"}).format(new Date()),10)}catch(e){}
@@ -619,8 +1004,8 @@ document.documentElement.classList.add("js");
     return "https://wa.me/"+n+"?text="+encodeURIComponent(nome?WA_TEXT.replace("{NOME}",nome):WA_TEXT.replace(", sono {NOME}",""))}
   var MSG_LOCK="🔒 Guarda il video di presentazione: a metà ti mandiamo un regalo e il bottone WhatsApp si sblocca.";
   function paint(){link=waLink();books.forEach(function(a){
-    if(seen){a.classList.remove("locked");a.firstChild.textContent=a.dataset.label;a.href=link;a.target="_blank";a.rel="noopener"}
-    else{a.classList.add("locked");a.firstChild.textContent="🔒 Guarda prima il video ";a.href="#top";a.removeAttribute("target")}});
+    if(seen){a.classList.remove("locked");a._t.textContent=a.dataset.label;a.href=link;a.target="_blank";a.rel="noopener"}
+    else{a.classList.add("locked");a._t.textContent=gateOpen?"Compila il form ":"Guarda prima il video ";a.href="#top";a.removeAttribute("target")}});
     [gate,document.getElementById("vnote")].forEach(function(el){if(el)el.textContent=seen?"":MSG_LOCK})}
   books.forEach(function(a){a.addEventListener("click",function(e){if(!seen){e.preventDefault();vf.scrollIntoView({behavior:"smooth",block:"center"});vf.classList.remove("shake");void vf.offsetWidth;vf.classList.add("shake")}})});
   paint();
@@ -661,7 +1046,7 @@ document.documentElement.classList.add("js");
   var gf=document.getElementById("gift"),gerr=document.getElementById("gerr"),gstep=1;
   function gshow(n){gstep=n;[].forEach.call(gf.querySelectorAll(".gs"),function(x){x.hidden=+x.dataset.s!==n});
     var i=gf.querySelector('.gs[data-s="'+n+'"] input');if(i)setTimeout(function(){try{i.focus({preventScroll:true})}catch(e){i.focus()}},50)}
-  function openGift(){if(seen||!gf.hidden)return;exitFs();gerr.textContent="";gf.hidden=false;gshow(gstep)}
+  function openGift(){if(seen||!gf.hidden)return;lockProg(1);exitFs();gerr.textContent="";gf.hidden=false;gshow(gstep)}
   gf.addEventListener("input",function(){gerr.textContent=""});
   gf.addEventListener("submit",function(e){e.preventDefault();
     var f=gf.elements,val=function(k){return String(f[k].value||"").trim()};
@@ -714,7 +1099,7 @@ document.documentElement.classList.add("js");
         p.on("timeupdate",function(d){if(!d||!d.duration)return;gateAt=d.duration*WATCH_PCT;nearEnd(d.seconds,d.duration);
           if(seen)return;
           if(d.seconds>maxB+1.5){p.setCurrentTime(maxB);return}
-          maxB=Math.max(maxB,d.seconds);
+          maxB=Math.max(maxB,d.seconds);lockProg(maxB/gateAt);
           if(maxB>=gateAt){p.pause();openGift()}});
         p.on("ended",function(){if(!seen)openGift();else endReveal()})});
       return}
@@ -723,7 +1108,7 @@ document.documentElement.classList.add("js");
     var v=vf.querySelector("video"),maxT=0;
     resume=function(){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})};
     function atGate(){return v.duration&&maxT>=v.duration*WATCH_PCT}
-    v.addEventListener("timeupdate",function(){nearEnd(v.currentTime,v.duration);if(seen)return;if(!v.seeking&&v.currentTime<=maxT+1.5)maxT=Math.max(maxT,v.currentTime);if(atGate()){v.pause();openGift()}});
+    v.addEventListener("timeupdate",function(){nearEnd(v.currentTime,v.duration);if(seen)return;if(!v.seeking&&v.currentTime<=maxT+1.5)maxT=Math.max(maxT,v.currentTime);if(v.duration)lockProg(maxT/(v.duration*WATCH_PCT));if(atGate()){v.pause();openGift()}});
     v.addEventListener("seeking",function(){if(!seen&&v.currentTime>maxT+1.5)v.currentTime=maxT});
     v.addEventListener("play",function(){if(!seen&&atGate()){v.pause();openGift()}});
     v.addEventListener("ended",function(){if(!seen)openGift();else endReveal()})});
@@ -737,16 +1122,48 @@ document.documentElement.classList.add("js");
     return h+'<div class="jn end" style="--i:'+(j.steps.length+1)+'"><i>★</i><span class="jl">Oggi</span><ul>'+li(j.result)+'</ul></div></div>'}
   function ini(n){return esc(n.trim().charAt(0).toUpperCase())}
   var cur=-1;
-  function openM(r,vsrc,idx){
+  function openM(r,vsrc,idx,from){
+    var fly=from&&lvAnim&&!!mbx.animate&&!md.classList.contains("on")&&from.querySelector("img");
     cur=(typeof idx==="number")?idx:-1;
     var av=r.photo?'<img src="'+esc(r.photo)+'" alt="">':ini(r.name);
     var v=vsrc||r.video;
     mc.innerHTML='<div class="who"><div class="av">'+av+'</div><div><b>'+esc(r.name)+'</b>'+(r.role?'<small style="display:block;font-weight:500;opacity:.7">'+esc(r.role)+'</small>':'')+'</div></div>'+(r.big?'<div class="bigfig"><b>'+esc(r.big)+'</b><span>'+esc(r.bigl||"")+'</span></div>':'')+(r.journey?jr(r.journey):'')+(r.text?'<p class="q2">“'+bd(r.text)+'”</p>':'')+(v?'<video src="'+esc(v)+'" controls autoplay playsinline></video>':'');
     var nv=document.getElementById("mnav");nv.style.display=cur<0?"none":"flex";
     document.getElementById("mdots").innerHTML=REVIEWS.map(function(_,k){return '<i class="'+(k===cur?"on":"")+'"></i>'}).join("");
-    mbx.scrollTop=0;md.classList.add("on")}
+    if(fly)mbx.classList.add("fly");
+    mbx.scrollTop=0;md.classList.add("on");
+    if(lvAnim)mBuild(fly?from:null)}
+  /* animazioni della card: la foto vola dalla bolla al suo posto mentre la card si apre dalla bolla;
+     poi il testo compare in dissolvenza e il percorso si costruisce in fretta, un passo dopo l'altro */
+  var mFlyEnd=null;
+  function mBuild(from){
+    var t=from?430:80,set=function(el,v,p){if(el)el.style.setProperty(p||"--d",Math.round(v)+"ms")};
+    mc.classList.remove("build");
+    set(mc.querySelector(".who>div:last-child"),t);t+=100;
+    var bf=mc.querySelector(".bigfig");if(bf){set(bf,t);t+=120}
+    var ns=[].slice.call(mc.querySelectorAll(".jn"));
+    ns.forEach(function(n,k){set(n,t);if(k<ns.length-1){set(n,t+60,"--ld");set(n,110,"--ldur")}t+=140});
+    set(mc.querySelector(".q2"),t);set(mc.querySelector("video"),t+80);
+    var av=mc.querySelector(".who .av");if(!from)set(av,0);
+    void mc.offsetWidth;mc.classList.add("build");
+    if(from&&av)mFly(from,av)}
+  function mFly(from,av){
+    var img=from.querySelector("img"),a=from.getBoundingClientRect(),b=av.getBoundingClientRect(),m=mbx.getBoundingClientRect();
+    var c=document.createElement("div"),ci=document.createElement("img");c.className="mfly";c.setAttribute("aria-hidden","true");
+    ci.src=img.currentSrc||img.src;ci.alt="";c.appendChild(ci);
+    c.style.left=a.left+"px";c.style.top=a.top+"px";c.style.width=a.width+"px";c.style.height=a.height+"px";
+    document.body.appendChild(c);
+    var s=b.width/a.width,dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2;
+    av.style.visibility="hidden";from.classList.add("gone");
+    mbx.style.transformOrigin=(a.left+a.width/2-m.left).toFixed(1)+"px "+(a.top+a.height/2-m.top).toFixed(1)+"px";
+    mbx.animate([{transform:"scale(.12)",opacity:0},{transform:"none",opacity:1}],{duration:460,easing:"cubic-bezier(.2,.9,.3,1.06)"});
+    var an=c.animate([{transform:"none"},{transform:"translate("+(dx*.2).toFixed(1)+"px,"+(dy*.2-36).toFixed(1)+"px) scale(1.18)",offset:.32},
+      {transform:"translate("+dx.toFixed(1)+"px,"+dy.toFixed(1)+"px) scale("+s.toFixed(3)+")"}],{duration:680,easing:"cubic-bezier(.45,0,.2,1)",fill:"forwards"});
+    mFlyEnd=function(){av.style.visibility="";if(c.parentNode)c.parentNode.removeChild(c);mFlyEnd=null};
+    an.onfinish=function(){if(mFlyEnd)mFlyEnd()}}
   function stepM(d){if(cur<0)return;var k=(cur+d+REVIEWS.length)%REVIEWS.length;openM(REVIEWS[k],null,k)}
-  function closeM(){md.classList.remove("on");mc.innerHTML=""}
+  function closeM(){md.classList.remove("on");mbx.classList.remove("fly");if(mFlyEnd)mFlyEnd();mc.innerHTML="";
+    [].forEach.call(document.querySelectorAll(".bub.gone"),function(b){b.classList.remove("gone")})}
   document.getElementById("mx").onclick=closeM;
   md.addEventListener("click",function(e){if(e.target===md)closeM()});
   document.getElementById("mp").onclick=function(){stepM(-1)};document.getElementById("mn").onclick=function(){stepM(1)};
@@ -755,9 +1172,9 @@ document.documentElement.classList.add("js");
   var bb=document.getElementById("bubbles");
   REVIEWS.forEach(function(r,k){var b=document.createElement("button");b.className="bub";b.setAttribute("aria-label","Leggi la recensione di "+r.name);
     b.innerHTML=r.photo?'<img src="'+esc(r.photo)+'" alt="'+esc(r.name)+'">':ini(r.name);
-    b.onclick=function(){openM(r,null,k)};
-    var w=document.createElement("div");w.className="bw";var bw=document.createElement("div");bw.className="bwrap";bw.appendChild(b);
-    if(r.big){var st=document.createElement("span");st.className="stk";st.textContent=r.stk||r.big;bw.appendChild(st)}
+    b.onclick=function(){openM(r,null,k,b)};
+    var w=document.createElement("div");w.className="bw xp ty-pop";var bw=document.createElement("div");bw.className="bwrap";bw.appendChild(b);
+    if(r.big){var st=document.createElement("span");st.className="stk";st.innerHTML='<b class="hl">'+esc(r.stk||r.big)+'</b>';bw.appendChild(st)}
     w.appendChild(bw);var nm=document.createElement("span");nm.className="bnm";nm.textContent=r.name;w.appendChild(nm);
     if(r.tag){var t=document.createElement("span");t.className="btag";t.textContent=r.tag;w.appendChild(t)}bb.appendChild(w)});
   var vr=document.getElementById("vrev");
@@ -769,11 +1186,57 @@ document.documentElement.classList.add("js");
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.15});
   [].forEach.call(document.querySelectorAll(".rv,.big,#levels"),function(el){io.observe(el)});
   /* livelli: tab "da dove parti" */
-  var lvt=[].slice.call(document.querySelectorAll(".lvt"));
+  var lvt=[].slice.call(document.querySelectorAll(".lvt")),lvBox=document.getElementById("levels");
+  /* colori: pieni finché nessun livello è aperto; appena se ne apre uno gli altri si attenuano */
+  function lvSync(){lvBox.classList.toggle("picked",lvt.some(function(x){return x.getAttribute("aria-selected")==="true"}))}
+  /* animazioni (niente con "riduci movimento"): la timeline del livello aperto si costruisce pezzo per pezzo.
+     lvPrep calcola quando compare ogni pezzo: testo del livello, pallino 1 + "Entro 1 mese" + punti mentre la linea
+     scorre fino al pallino 3, poi lo stesso fino al 6, infine la cifra al mese che si espande e la barra */
+  var lvAnim=!!window.matchMedia&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&("IntersectionObserver" in window);
+  function lvPrep(pn){var t=280,ms=function(el,v,p){if(el)el.style.setProperty(p||"--d",Math.round(v)+"ms")};
+    ms(pn.querySelector(".lvd"),0);
+    var st=[].slice.call(pn.querySelectorAll(".tl>li"));
+    st.forEach(function(li,k){var its=li.querySelectorAll("ul>li"),seg=Math.max(620,260+its.length*85),eur=li.querySelector(".eur");
+      ms(li.querySelector(".dot"),t);ms(li.querySelector("em"),t+110);
+      [].forEach.call(its,function(x,j){ms(x,t+230+j*85)});
+      if(eur){ms(eur,t+260);ms(li.querySelector(".bar"),t+640);ms(li.querySelector(".bar i"),t+780,"--bd")}
+      if(k<st.length-1){ms(li,t+180,"--ld");ms(li,seg-180,"--ldur")}
+      t+=seg})}
   function lvGo(t){lvt.forEach(function(x){var on=x===t,pn=document.getElementById(x.getAttribute("aria-controls"));
-    x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;pn.classList.remove("on");pn.hidden=!on;if(on){void pn.offsetWidth;pn.classList.add("on")}})}
-  lvt.forEach(function(t,i){t.addEventListener("click",function(){lvGo(t)});
-    t.addEventListener("keydown",function(e){var k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(k){e.preventDefault();var n=lvt[(i+k+lvt.length)%lvt.length];n.focus();lvGo(n)}})});
+    x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;pn.classList.remove("on","build","shut");pn.hidden=!on;
+    if(on){if(lvAnim)lvPrep(pn);void pn.offsetWidth;pn.classList.add("on");if(lvAnim)pn.classList.add("build")}});lvSync()}
+  /* secondo clic sul livello già aperto: si chiude (con una breve dissolvenza) e tutti e 4 tornano a colori pieni */
+  function lvShut(t){lvt.forEach(function(x){var pn=document.getElementById(x.getAttribute("aria-controls"));
+    x.setAttribute("aria-selected","false");x.tabIndex=x===t?0:-1;
+    if(!pn.hidden){if(lvAnim){pn.classList.add("shut");setTimeout(function(){if(pn.classList.contains("shut")){pn.classList.remove("shut","on","build");pn.hidden=true}},220)}
+      else{pn.classList.remove("on");pn.hidden=true}}});lvSync()}
+  var lvTouched=false;
+  lvt.forEach(function(t,i){t.addEventListener("click",function(){lvTouched=true;lvBox.classList.add("go");if(t.getAttribute("aria-selected")==="true")lvShut(t);else lvGo(t)});
+    t.addEventListener("keydown",function(e){var k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(k){e.preventDefault();lvTouched=true;lvBox.classList.add("go");var n=lvt[(i+k+lvt.length)%lvt.length];n.focus();lvGo(n)}})});
+  /* computer e tablet: il Livello 1 (Principiante) è aperto all'inizio, come nell'HTML.
+     Telefono (fino a 600px, come il mazzo di "Cosa include"): tutti chiusi e a colori pieni, ognuna apre il proprio.
+     Se la finestra cambia larghezza prima che si tocchi un livello, si adegua */
+  if(window.matchMedia){var lvMq=matchMedia("(max-width:600px)");
+    var lvMode=function(){if(lvMq.matches){if(!lvTouched)lvt.forEach(function(x){var pn=document.getElementById(x.getAttribute("aria-controls"));
+        x.setAttribute("aria-selected","false");x.tabIndex=x===lvt[0]?0:-1;pn.classList.remove("on","build","shut");pn.hidden=true})}
+      else if(!lvt.some(function(x){return x.getAttribute("aria-selected")==="true"}))lvGo(lvt[0]);lvSync()};
+    lvMode();if(lvMq.addEventListener)lvMq.addEventListener("change",lvMode);else if(lvMq.addListener)lvMq.addListener(lvMode)}
+  else lvSync();
+  /* il livello aperto all'inizio (computer e tablet) si costruisce quando la sezione arriva a circa 2/3 dello schermo */
+  if(lvAnim){var lvOpen=lvBox.querySelector(".lvp:not([hidden])");if(lvOpen){lvPrep(lvOpen);lvOpen.classList.add("build")}
+    var lvSeen=false;
+    function lvStart(){if(!lvSeen||lvBox.classList.contains("xp")&&!lvBox.classList.contains("pop"))return;lvBox.classList.add("go");lvIO.disconnect()}
+    lvBox.addEventListener("xpop",lvStart);
+    var lvIO=new IntersectionObserver(function(es){var e=es[0];if(e.isIntersecting||e.boundingClientRect.top<0){lvSeen=true;lvStart()}},{rootMargin:"0px 0px -35% 0px"});
+    lvIO.observe(lvBox.querySelector(".lvtabs"))}
+  /* campus: tocco su un'etichetta del telefono → si apre la sua bolla (e si chiudono le altre); di nuovo, fuori o Esc → si chiude */
+  var ctw=[].slice.call(document.querySelectorAll(".cphone .ctag"));
+  function ctShut(w){if(!w.classList.contains("open"))return;w.classList.remove("open");w.querySelector(".ctb").setAttribute("aria-expanded","false");
+    w.classList.add("shut");setTimeout(function(){w.classList.remove("shut")},210)}
+  ctw.forEach(function(w){var b=w.querySelector(".ctb");b.addEventListener("click",function(){var o=w.classList.contains("open");ctw.forEach(ctShut);
+    if(!o){w.classList.remove("shut");w.classList.add("open");b.setAttribute("aria-expanded","true")}})});
+  document.addEventListener("click",function(e){if(!(e.target.closest&&e.target.closest(".cphone .ctb")))ctw.forEach(ctShut)});
+  addEventListener("keydown",function(e){if(e.key==="Escape")ctw.forEach(ctShut)});
   /* contatori */
   var co=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;co.unobserve(e.target);var n=+e.target.dataset.n,s=e.target.dataset.s||"",t0=performance.now();(function f(t){var p=Math.min(1,(t-t0)/1400),v=Math.round(n*(1-Math.pow(1-p,3)));e.target.textContent=v+s;if(p<1)requestAnimationFrame(f)})(t0)})},{threshold:.6});
   [].forEach.call(document.querySelectorAll("[data-n]"),function(el){co.observe(el)});
@@ -783,6 +1246,308 @@ document.documentElement.classList.add("js");
   var pr=document.getElementById("prog"),st=document.getElementById("sticky");
   function sc(){var h=document.documentElement.scrollHeight-innerHeight,y=scrollY;pr.style.width=(h>0?y/h*100:0)+"%";st.classList.toggle("show",y>innerHeight*.7)}
   addEventListener("scroll",sc,{passive:true});sc();
+})();
+</script>
+<script>
+/* ===== Animazioni: "Cosa include" (ventaglio su computer e tablet, mazzo su telefono) e "Campus" (testo scritto dal cappellino) =====
+   Il mazzo del telefono funziona sempre; con "riduci movimento" attivo si apre e si chiude senza animazioni,
+   e il ventaglio e il cappellino non partono. */
+(function(){
+  /* senza animazioni (browser vecchi o "riduci movimento"): testi e riquadri si vedono subito */
+  function plain(){[].forEach.call(document.querySelectorAll(".ty"),function(e){e.classList.remove("ty")});
+    [].forEach.call(document.querySelectorAll(".ty-pop"),function(e){e.classList.add("pop");try{e.dispatchEvent(new Event("xpop"))}catch(x){}})}
+  if(!("IntersectionObserver" in window)||!window.matchMedia||!window.requestAnimationFrame){plain();return}
+  var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function mqOn(mq,fn){if(mq.addEventListener)mq.addEventListener("change",fn);else if(mq.addListener)mq.addListener(fn)}
+  /* fa partire go() quando almeno metà dell'elemento è salita sopra la riga "line" dello schermo (0.8 = 80% dall'alto).
+     La riga è un margine dell'osservatore, così il controllo continua mentre l'elemento la attraversa
+     (anche quando è già tutto visibile). Se l'elemento è già passato sopra lo schermo (anche con un salto, es. link "FAQ"
+     o pagina riaperta più in basso): skip(), cioè subito com'è alla fine */
+  function whenIn(el,line,go,skip){var th=[],k;for(k=0;k<=20;k++)th.push(k/20);
+    function stop(){ob.disconnect();removeEventListener("scroll",past)}
+    function past(){if(el.getBoundingClientRect().bottom<0){stop();skip()}}
+    var ob=new IntersectionObserver(function(es){var e=es[es.length-1],g=e.boundingClientRect,rb=e.rootBounds,rh=rb?rb.height:innerHeight*line;
+      if(e.isIntersecting&&(e.intersectionRatio>=.5||e.intersectionRect.height>=rh*.5)){stop();go();return}
+      if(g.top<0){stop();skip()}},{rootMargin:"0px 0px -"+Math.round((1-line)*100)+"% 0px",threshold:th});
+    ob.observe(el);addEventListener("scroll",past,{passive:true});return{disconnect:stop}}
+
+  /* ---------- Cosa include ----------
+     La modalità segue la larghezza dello schermo in ogni momento (non solo all'apertura della pagina):
+     fino a 600px mazzo chiuso che si apre e si richiude al tocco; più largo carte aperte (con il ventaglio la prima volta) */
+  var grid=document.querySelector("#corso .grid3");
+  if(grid){
+    var cards=[].slice.call(grid.querySelectorAll(".inc"));
+    cards.forEach(function(c,i){c.classList.remove("rv","d1","d2","in");c.style.setProperty("--i",i);c.style.setProperty("--k",Math.min(i,2))});
+    var phone=matchMedia("(max-width:600px)");
+    var mode="",fanOb=null,fanT=[],fanDone=false,tip=null,opened=false,busy=0;
+    setMode();mqOn(phone,setMode);
+  }
+  function setMode(){var m=phone.matches?"deck":"wide";if(m===mode)return;mode=m;
+    if(m==="deck"){unfan();deckOn()}else{deckOff();if(!fanDone&&!still)fan()}}
+  function clean(){clearTimeout(busy);grid.style.transition="";grid.style.height="";document.documentElement.style.overflowAnchor="";
+    cards.forEach(function(c){c.style.transition="";c.style.transform="";c.style.transformOrigin="";c.style.zIndex=""})}
+
+  /* computer e tablet: quando il centro delle card sale sopra l'80% dello schermo, partono impilate al centro e si aprono a ventaglio */
+  function fan(){
+    var rot=[-7,4,-3,6,-5,3];
+    grid.classList.add("fan-wait");
+    fanOb=whenIn(grid,.8,function(){
+      fanOb=null;fanDone=true;var g=grid.getBoundingClientRect();
+      var cx=g.left+g.width/2,cy=g.top+g.height/2;
+      cards.forEach(function(c,i){var r=c.getBoundingClientRect();
+        c.style.setProperty("--fx",(cx-r.left-r.width/2).toFixed(1)+"px");
+        c.style.setProperty("--fy",(cy-r.top-r.height/2).toFixed(1)+"px");
+        c.style.setProperty("--fr",rot[i%rot.length]+"deg")});
+      grid.classList.add("fan");void grid.offsetWidth;
+      grid.classList.remove("fan-wait");grid.classList.add("stack");
+      fanT.push(setTimeout(function(){grid.classList.add("go")},420));
+      fanT.push(setTimeout(unfan,420+950+cards.length*70+100));
+    },function(){fanOb=null;fanDone=true;unfan()});
+  }
+  /* ferma il ventaglio (se lo schermo diventa stretto mentre aspetta o mentre si apre) e toglie ogni sua traccia */
+  function unfan(){if(fanOb){fanOb.disconnect();fanOb=null}
+    fanT.forEach(clearTimeout);fanT=[];grid.classList.remove("fan-wait","fan","stack","go");
+    cards.forEach(function(c){c.style.removeProperty("--fx");c.style.removeProperty("--fy");c.style.removeProperty("--fr")})}
+
+  /* telefono: mazzo di card; un tocco (sulle card o sul pulsante) le apre una sotto l'altra e la sezione si allunga,
+     un altro tocco le richiude nel mazzo */
+  function deckOn(){
+    if(!tip){
+      tip=document.createElement("button");tip.type="button";tip.className="deck-tip rv d1";
+      grid.parentNode.insertBefore(tip,grid.nextSibling);grid.classList.add("rv");
+      var ob=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");ob.unobserve(e.target)}})},{threshold:.15});
+      ob.observe(grid);ob.observe(tip);
+      grid.addEventListener("click",toggle);tip.addEventListener("click",toggle);
+    }
+    clean();opened=false;grid.classList.add("deck");tip.hidden=false;label()}
+  /* schermo più largo (es. telefono girato o finestra allargata): carte aperte, niente pulsante, il tocco non fa nulla */
+  function deckOff(){clean();opened=true;grid.classList.remove("deck");if(tip)tip.hidden=true}
+  /* il pulsante sotto le carte cambia scritta: "vederle tutte" col mazzo chiuso, "richiuderle" con le carte aperte */
+  function label(){tip.setAttribute("aria-expanded",opened?"true":"false");
+    tip.innerHTML='<span aria-hidden="true">👆</span>'+(opened?"Tocca per richiuderle":"Tocca per vederle tutte")}
+  function toggle(){if(mode!=="deck")return;if(opened)shut();else open()}
+  function open(){if(opened)return;opened=true;label();clean();
+    var first=cards.map(function(c){return c.getBoundingClientRect()});
+    grid.classList.remove("deck");
+    var last=cards.map(function(c){return c.getBoundingClientRect()});
+    cards.forEach(function(c,i){var f=first[i],l=last[i];
+      c.style.transition="none";c.style.transformOrigin="0 0";c.style.zIndex=10-i;
+      c.style.transform="translate("+(f.left-l.left).toFixed(1)+"px,"+(f.top-l.top).toFixed(1)+"px) scale("+(f.width/l.width).toFixed(4)+")"});
+    void grid.offsetWidth;
+    cards.forEach(function(c,i){c.style.transition="transform .7s cubic-bezier(.2,.9,.25,1.08) "+(i*70)+"ms";c.style.transform=""});
+    busy=setTimeout(clean,700+cards.length*70+100);
+  }
+  /* secondo tocco: le carte risalgono e tornano nel mazzo, e lo sfondo nero si accorcia insieme a loro.
+     Se l'inizio delle carte è già passato sopra lo schermo, prima la pagina torna lì, così il mazzo si vede richiudersi */
+  function shut(){if(!opened)return;opened=false;label();clean();
+    var root=document.documentElement,g=grid.getBoundingClientRect();
+    root.style.overflowAnchor="none";
+    if(g.top<90){var sb=root.style.scrollBehavior;root.style.scrollBehavior="auto";scrollBy(0,g.top-110);root.style.scrollBehavior=sb}
+    var h0=grid.offsetHeight,o0=cards.map(function(c){return[c.offsetLeft,c.offsetTop]});
+    grid.classList.add("deck");
+    var h1=grid.offsetHeight,n=cards.length,ease="cubic-bezier(.4,0,.2,1)";
+    cards.forEach(function(c,i){c.style.transition="none";c.style.zIndex=10-i;
+      c.style.transform="translate("+(o0[i][0]-c.offsetLeft)+"px,"+(o0[i][1]-c.offsetTop)+"px)"});
+    grid.style.transition="none";grid.style.height=h0+"px";
+    void grid.offsetWidth;
+    grid.style.transition="height .6s "+ease;grid.style.height=h1+"px";
+    cards.forEach(function(c,i){c.style.transition="transform .6s "+ease+" "+((n-1-i)*45)+"ms";c.style.transform=""});
+    busy=setTimeout(clean,600+n*45+100);
+  }
+
+  /* ---------- Fa per te o no? ----------
+     Quando metà dei riquadri è salita sopra il 65% dello schermo (così sul telefono le frasi non finiscono sotto la barra in basso): le 6 frasi compaiono insieme al centro in ordine casuale,
+     restano un attimo, poi compaiono i due riquadri e ogni frase vola nel suo (una dopo l'altra, nell'ordine mescolato) */
+  var fit=document.querySelector("#fit .fit");
+  if(fit&&!still&&fit.animate)fitFx();
+  function fitFx(){
+    var items=[].slice.call(fit.querySelectorAll(".fbox li"));
+    [].forEach.call(fit.querySelectorAll(".fbox"),function(b){b.classList.remove("rv","d1","in")});
+    fit.classList.add("fx-a","fx-b");
+    whenIn(fit,.65,play,done);
+    function textRect(el){var r=document.createRange();r.selectNodeContents(el);return r.getBoundingClientRect()}
+    function done(){fit.classList.remove("fx-a","fx-b","fx-boxes");items.forEach(function(li){li.classList.remove("fx-in")});
+      var c=fit.querySelector(".fx-cloud");if(c)c.parentNode.removeChild(c)}
+    function play(){
+      var order=items.slice(),i,j,t;
+      for(i=order.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=order[i];order[i]=order[j];order[j]=t}
+      var cloud=document.createElement("div");cloud.className="fx-cloud";cloud.setAttribute("aria-hidden","true");
+      /* ogni copia va a capo come la frase vera nel suo riquadro, così quando atterra si sovrappone esattamente */
+      var chips=order.map(function(li){var c=document.createElement("span"),tr=textRect(li),lr=li.getBoundingClientRect();
+        c.className="fx-chip";c.textContent=li.textContent;c.style.maxWidth=Math.ceil(lr.right-tr.left+36)+"px";cloud.appendChild(c);return c});
+      fit.appendChild(cloud);
+      var off=chips.map(function(c){var a=c.getBoundingClientRect(),b=textRect(c);return[b.left-a.left,b.top-a.top]});
+      var rots=chips.map(function(){return Math.random()*8-4});
+      chips.forEach(function(c,i){c.animate([{opacity:0,transform:"rotate("+rots[i].toFixed(1)+"deg) scale(.4)"},{opacity:1,transform:"rotate("+rots[i].toFixed(1)+"deg)"}],
+        {duration:480,delay:Math.random()*120,easing:"cubic-bezier(.3,1.5,.5,1)",fill:"forwards"})});
+      setTimeout(function(){split(order,chips,off,rots,cloud)},1700)}
+    function split(order,chips,off,rots,cloud){
+      var cr=cloud.getBoundingClientRect(),left=chips.length,ink="#0b0b0b";
+      var moves=chips.map(function(c,i){var t=textRect(order[i]);
+        return[t.left-cr.left-(c.offsetLeft+off[i][0]),t.top-cr.top-(c.offsetTop+off[i][1])]});
+      fit.classList.remove("fx-a");fit.classList.add("fx-boxes");
+      chips.forEach(function(c,i){var dx=moves[i][0],dy=moves[i][1],r=rots[i],d=250+i*110;
+        var fl=c.animate([{transform:"rotate("+r.toFixed(1)+"deg)"},
+          {transform:"translate("+(dx*.5).toFixed(1)+"px,"+(dy*.5-26).toFixed(1)+"px) rotate("+(-r/2).toFixed(1)+"deg) scale(1.05)",offset:.5},
+          {transform:"translate("+dx.toFixed(1)+"px,"+dy.toFixed(1)+"px)"}],{duration:850,delay:d,easing:"cubic-bezier(.45,0,.2,1)",fill:"forwards"});
+        c.animate([{backgroundColor:"#fff",borderColor:ink,boxShadow:"3px 4px 0 "+ink},{backgroundColor:"#fff",borderColor:ink,boxShadow:"3px 4px 0 "+ink,offset:.55},
+          {backgroundColor:"rgba(255,255,255,0)",borderColor:"rgba(11,11,11,0)",boxShadow:"0 0 0 rgba(11,11,11,0)"}],{duration:850,delay:d,fill:"forwards"});
+        fl.onfinish=function(){order[i].classList.add("fx-in");c.style.visibility="hidden";if(--left===0)setTimeout(done,500)}})}
+  }
+
+  /* ---------- Testi che si scrivono da soli (tutte le sezioni tranne il Campus, che ha il cappellino) ----------
+     In ogni sezione: prima l'occhiello, poi il titolo, poi il paragrafo, lettera per lettera, con un cursore che lampeggia.
+     I riquadri della sezione (.ty-pop) compaiono a espansione subito dopo, quando arrivano sullo schermo.
+     Ogni testo parte solo quando è sullo schermo; se è già passato sopra (salto con un link) compare subito intero. */
+  if(still)plain();else typer();
+  function typer(){
+    var root=document.documentElement,groups=[],last=null;
+    [].forEach.call(document.querySelectorAll(".ty,.ty-pop"),function(el){
+      var sec=el.closest("section,header")||document.body,g=null,k;
+      for(k=0;k<groups.length;k++)if(groups[k].s===sec){g=groups[k];break}
+      if(!g){g={s:sec,els:[],i:0,busy:false,gate:true};groups.push(g)}
+      var o=el.classList.contains("ty")?prep(el):{el:el,pop:true};
+      o.g=g;el._ty=o;g.els.push(o)});
+    function groupOf(sec){for(var k=0;k<groups.length;k++)if(groups[k].s===sec)return groups[k];return null}
+    /* ogni lettera in uno <span> invisibile (lo spazio resta occupato: niente salti della pagina) */
+    function prep(el){
+      var o={el:el,chars:[],nodes:[]},sr=document.createElement("span");
+      sr.className="tw-sr";sr.textContent=el.textContent.replace(/\s+/g," ").trim();
+      (function walk(n){[].slice.call(n.childNodes).forEach(function(x){
+        if(x.nodeType===3&&x.nodeValue.length){var f=document.createDocumentFragment(),sp=[];
+          Array.from(x.nodeValue).forEach(function(ch){var c=document.createElement("span");c.className="tc";c.setAttribute("aria-hidden","true");c.textContent=ch;f.appendChild(c);sp.push(c);o.chars.push({s:c,ch:ch})});
+          o.nodes.push({t:x,sp:sp});x.parentNode.replaceChild(f,x)}
+        else if(x.nodeType===1)walk(x)})})(el);
+      /* evidenziatori: si colorano quando è scritta la loro ultima lettera; il riquadro giallo del "+300€" compare con la prima */
+      [].forEach.call(el.querySelectorAll(".mark,.hl,.acc"),function(m){var cs=m.querySelectorAll(".tc");if(!cs.length)return;
+        var key=m.classList.contains("acc")?cs[0]:cs[cs.length-1];
+        o.chars.forEach(function(c){if(c.s===key)(c.on=c.on||[]).push(m)})});
+      /* velocità: occhiello e titolo un po' più lenti, paragrafi più veloci, con un tetto di durata */
+      var ey=el.classList.contains("eyebrow"),hd=/^H[1-3]$/.test(el.tagName),
+          sp=ey?16:hd?24:7,max=ey?350:hd?750:900,n=0;
+      o.chars.forEach(function(c){if(!/\s/.test(c.ch))n++});
+      var b=Math.min(sp,max/Math.max(1,n)),t=0;
+      o.chars.forEach(function(c,i){c.t=t;if(/\s/.test(c.ch))return;t+=b;
+        var nx=o.chars[i+1];if(!nx)return;
+        if(c.ch===",")t+=Math.min(40,b*3);else if(/[.!?:]/.test(c.ch)&&/\s/.test(nx.ch))t+=Math.min(80,b*5)});
+      el.appendChild(sr);o.sr=sr;el.classList.add("ty-on");
+      return o}
+    function unwrap(o){if(o.done)return;o.done=true;
+      o.nodes.forEach(function(n){var a=n.sp[0];if(a&&a.parentNode){a.parentNode.insertBefore(n.t,a);n.sp.forEach(function(c){if(c.parentNode)c.parentNode.removeChild(c)})}});
+      if(o.sr.parentNode)o.sr.parentNode.removeChild(o.sr);
+      o.el.classList.remove("ty","ty-on");
+      [].forEach.call(o.el.querySelectorAll(".mark.on,.hl.on,.acc.on"),function(m){m.classList.remove("on")})}
+    function pop(o){if(o.el.classList.contains("pop"))return;o.el.classList.add("pop");try{o.el.dispatchEvent(new Event("xpop"))}catch(x){}}
+    function type(o,cb){
+      if(last){last.classList.remove("cur","blink");last=null}
+      var t0=-1,i=0,cur=null,L=o.chars.length;
+      function fr(now){if(t0<0)t0=now;var e=now-t0;
+        while(i<L&&o.chars[i].t<=e){var c=o.chars[i++];c.s.classList.add("on");if(c.on)c.on.forEach(function(m){m.classList.add("on")})}
+        if(i){var s=o.chars[i-1].s;if(s!==cur){if(cur)cur.classList.remove("cur");s.classList.add("cur");cur=last=s}}
+        if(i<L){requestAnimationFrame(fr);return}
+        /* finito: il cursore lampeggia un attimo, poi il testo torna normale */
+        cur.classList.add("blink");setTimeout(function(){unwrap(o)},1500);cb()}
+      requestAnimationFrame(fr)}
+    function next(g){
+      if(g.busy||!g.gate)return;
+      while(g.i<g.els.length){var o=g.els[g.i];
+        if(o.el.getBoundingClientRect().bottom<0){if(o.pop)pop(o);else unwrap(o);g.i++;continue}
+        if(!o.vis)return;
+        g.busy=true;
+        if(o.pop){pop(o);setTimeout(function(){g.busy=false;g.i++;next(g)},80)}
+        else type(o,function(){setTimeout(function(){g.busy=false;g.i++;next(g)},70)});
+        return}}
+    var vio=new IntersectionObserver(function(es){es.forEach(function(e){var o=e.target._ty;if(!o)return;o.vis=e.isIntersecting;if(o.vis)next(o.g)})},{rootMargin:"0px 0px -10% 0px"});
+    groups.forEach(function(g){g.els.forEach(function(o){vio.observe(o.el)})});
+    /* hero: aspetta che l'intro inizi ad aprirsi sulla pagina */
+    var hg=groupOf(document.querySelector(".hero"));
+    if(hg&&root.classList.contains("snap-on")&&!root.classList.contains("snap-open")){hg.gate=false;
+      document.addEventListener("snapopen",function(){if(hg.gate)return;hg.gate=true;setTimeout(function(){next(hg)},100)})}
+    /* call to action finale: all'inizio è chiusa (altezza zero). Quando la fine di "Chi sono" arriva a poco più di metà schermo
+       la sezione si infila fra "Chi sono" e le FAQ crescendo da zero (le FAQ scendono), poi si scrivono i testi.
+       Se ci arrivi con un salto (link FAQ in alto, pagina riaperta più in basso) è già aperta, senza spostare quello che stai guardando. */
+    var cta=document.getElementById("cta"),cg=cta&&groupOf(cta),nav="";
+    try{nav=performance.getEntriesByType("navigation")[0].type}catch(e){}
+    if(cta&&cg&&cta.animate&&!location.hash&&nav!=="back_forward"&&cta.getBoundingClientRect().top>innerHeight){
+      cta.classList.add("xs");cg.gate=false;
+      var ctaOb=whenIn(cta,.6,function(){ctaOpen(false)},function(){ctaOpen(true)});
+      document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]'),t;
+        if(!a||!cta.classList.contains("xs"))return;t=document.getElementById(a.getAttribute("href").slice(1));
+        if(t&&(cta.compareDocumentPosition(t)&4)){ctaOb.disconnect();ctaOpen(true)}},true)}
+    function ctaOpen(now){if(!cta.classList.contains("xs"))return;
+      var above=cta.getBoundingClientRect().top<0,h;
+      cta.classList.remove("xs");h=cta.offsetHeight;
+      if(now){if(above){root.style.overflowAnchor="none";scrollBy(0,h);requestAnimationFrame(function(){root.style.overflowAnchor=""})}
+        cg.gate=true;next(cg);return}
+      var cs=getComputedStyle(cta);
+      cta.animate([{height:"0px",paddingTop:"0px",paddingBottom:"0px",clipPath:"inset(0 22% round 80px)"},
+        {height:h+"px",paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,clipPath:"inset(0 0% round 0px)"}],
+        {duration:950,easing:"cubic-bezier(.6,0,.2,1)"});
+      setTimeout(function(){cg.gate=true;next(cg)},600)}
+    root.classList.add("ty-ready");
+  }
+
+  /* ---------- Chi sono: la foto di Carlotta è coperta da nuvole bianche che si spostano quando arrivi ---------- */
+  var aph=document.querySelector("#chi .aph");
+  if(aph&&!still)clouds(aph);
+  function clouds(aph){
+    /* posizione (% del riquadro della foto), larghezza e verso in cui scappa ogni nuvola */
+    var C=[[-22,-6,74,-1],[40,-10,78,1],[-30,22,70,-1],[52,18,72,1],[2,6,62,-1],[-26,50,76,-1],[48,46,76,1],[6,36,66,1],[-18,74,80,-1],[40,72,82,1]];
+    var box=document.createElement("div");box.className="clouds";box.setAttribute("aria-hidden","true");
+    C.forEach(function(c,i){var d=document.createElement("i");d.className="cloud";d.innerHTML="<b></b>";
+      d.style.cssText="left:"+c[0]+"%;top:"+c[1]+"%;width:"+c[2]+"%;--tx:"+(c[3]*120)+"%;--ty:"+(-8-(i%3)*12)+"%;--dl:"+(i*35)+"ms;animation-delay:"+(-i*0.7)+"s";
+      box.appendChild(d)});
+    aph.appendChild(box);aph.classList.add("cloudy");
+    function clear(){aph.classList.add("clear");setTimeout(function(){if(box.parentNode)box.parentNode.removeChild(box);aph.classList.remove("cloudy","clear")},2200)}
+    whenIn(aph,.7,clear,clear)}
+
+  /* ---------- Campus: eyebrow, titolo e testo li scrive il cappellino 🎓 che "cammina" ---------- */
+  var col=document.querySelector("#campus .cgrid>div");
+  if(col&&!still)typeIt(col);
+  function typeIt(col){
+    var els=[col.querySelector(".eyebrow"),col.querySelector("h2"),col.querySelector(".lead")].filter(Boolean);
+    if(!els.length)return;
+    var chars=[],SPEED=[26,32,9];   /* ms per lettera: eyebrow, titolo, testo */
+    els.forEach(function(el,ti){
+      var sr=document.createElement("span");sr.className="tw-sr";sr.textContent=el.textContent.replace(/\s+/g," ").trim();
+      (function walk(n){[].slice.call(n.childNodes).forEach(function(x){
+        if(x.nodeType===3){var p=x.parentNode,m=p.classList&&(p.classList.contains("mark")||p.classList.contains("hl"))?p:null,f=document.createDocumentFragment();
+          Array.from(x.nodeValue).forEach(function(ch){var s=document.createElement("span");s.className="tc";s.setAttribute("aria-hidden","true");s.textContent=ch;f.appendChild(s);chars.push({s:s,t:ti,m:m})});
+          p.replaceChild(f,x)}
+        else if(x.nodeType===1)walk(x)})})(el);
+      el.appendChild(sr);
+    });
+    col.classList.add("tw");
+    var cap=document.createElement("span");cap.className="tw-cap";cap.setAttribute("aria-hidden","true");cap.innerHTML="<i>🎓</i>";col.appendChild(cap);
+    var lastY=null,i=0;
+    function place(s,ti,before){var r=s.getBoundingClientRect(),c=col.getBoundingClientRect(),
+        fs=parseFloat(getComputedStyle(els[ti]).fontSize),z=Math.max(22,Math.min(fs*.9,40)),
+        x=(before?r.left-z*.95:r.right+2)-c.left,y=r.bottom-c.top-z*1.02;
+      x=Math.max(-z*.3,Math.min(x,c.width-z*.8));
+      var jump=lastY!==null&&Math.abs(y-lastY)>3;lastY=y;
+      cap.style.fontSize=z.toFixed(1)+"px";
+      cap.style.transition="opacity .25s,font-size .2s,transform "+(jump?".34s cubic-bezier(.3,1.5,.5,1)":".09s linear");
+      cap.style.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px)"}
+    /* a tempo: ogni lettera ha il suo orario; a ogni fotogramma escono quelle "scadute" e il cappellino va sull'ultima */
+    var T=[],acc=0;
+    chars.forEach(function(o,k){T.push(acc);var ch=o.s.textContent,d=SPEED[o.t];
+      if(/\s/.test(ch))d=d*.5;
+      if(ch===",")d+=50;else if(/[.!?]/.test(ch))d+=110;
+      if(k+1<chars.length&&chars[k+1].t!==o.t)d+=160;
+      acc+=d});
+    function step(){var t0=-1;
+      function fr(now){if(t0<0)t0=now;var e=now-t0,mv=null;
+        while(i<chars.length&&T[i]<=e){var o=chars[i++];o.s.classList.add("on");
+          if(o.m&&(i>=chars.length||chars[i].m!==o.m))o.m.classList.add("on");
+          if(!/\s/.test(o.s.textContent))mv=o}
+        if(mv)place(mv.s,mv.t);
+        if(i<chars.length){requestAnimationFrame(fr);return}
+        setTimeout(function(){cap.classList.add("toss");setTimeout(function(){if(cap.parentNode)cap.parentNode.removeChild(cap)},950)},400)}
+      requestAnimationFrame(fr)}
+    var ob=new IntersectionObserver(function(es){if(!es[0].isIntersecting)return;ob.disconnect();
+      setTimeout(function(){place(chars[0].s,chars[0].t,true);void cap.offsetWidth;cap.classList.add("on");setTimeout(step,260)},250)},{threshold:.5,rootMargin:"0px 0px -20% 0px"});
+    ob.observe(col);
+  }
 })();
 </script>
 </body>
