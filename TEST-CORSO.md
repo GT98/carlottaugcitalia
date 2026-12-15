@@ -18,13 +18,14 @@ Poi apri il link "flusso veloce" che compare nel terminale:
 http://localhost:8080/corso/?videoID=1&src=adv&api=mock&pct=0.03&end=9999&reset=1
 ```
 
-## Parametri dell'URL (valgono solo su localhost)
+## Parametri dell'URL (valgono su localhost e sulle anteprime, mai su carlottaugcitalia.com)
 
 | Parametro | Cosa fa |
 |---|---|
 | `videoID=1` / `2` / `3` | quale VSL di Bunny mostrare (come dagli annunci) |
 | `src=adv` | provenienza, arriva nel lead |
-| `api=mock` | manda il form al finto portale dello script. Senza questo parametro va al portale **vero** e crea lead reali |
+| `api=mock` | manda il form al finto portale dello script (solo in locale) |
+| `api=live` | manda i lead al portale **vero**. Senza questo parametro il form risponde "ok" senza inviare nulla |
 | `api=http://localhost:3000/public/landing-lead` | usa un backend Nest in locale, che deve avere `http://localhost:8080` in `FRONTEND_URL` |
 | `pct=0.03` | ferma il video al 3% invece che al 50% |
 | `end=9999` | mostra "Pronta a fare il level up?" subito dopo il regalo. Il valore normale è 20 secondi dalla fine |
